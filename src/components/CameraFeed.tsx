@@ -1,8 +1,9 @@
-import { useRef, useState, useEffect, useCallback } from 'react';
+import { useRef, useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import { useHandTracking } from '../hooks/useHandTracking';
 import { WakandanSelect } from './WakandanSelect';
-import { TrackingSettingsPanel } from './TrackingSettingsPanel';
 import { useTrackingSettingsStore } from '../store/trackingSettings';
+
+const TrackingSettingsPanel = lazy(() => import('./TrackingSettingsPanel').then(module => ({ default: module.TrackingSettingsPanel })));
 
 export function CameraFeed() {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -51,7 +52,7 @@ export function CameraFeed() {
         onLoadedData={refreshDevices}
       />
 
-      <TrackingSettingsPanel />
+      {isPanelOpen && <Suspense fallback={<div role="status" className="absolute bottom-16 left-4 z-50 bg-black/90 p-4 text-white">Opening tracking controls…</div>}><TrackingSettingsPanel /></Suspense>}
 
       {/* Minimal camera and tracking controls */}
       <div className="kasync-camera-controls absolute bottom-4 right-6 z-50 pointer-events-auto flex items-center gap-2 opacity-60 hover:opacity-100 focus-within:opacity-100 transition-all duration-500 group">

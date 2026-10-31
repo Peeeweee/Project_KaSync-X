@@ -13,6 +13,7 @@ import { TrackingCapturePanel } from './TrackingCapturePanel';
 import { WakandanSelect } from './WakandanSelect';
 import { looperService } from '../looper/recorder';
 import { useLiveNoteReleaseStore } from '../diagnostics/liveNoteRelease';
+import { usePerformanceStore } from '../diagnostics/performanceState';
 
 const qualityLabels: Record<TrackingQuality, string> = {
   auto: 'Auto',
@@ -106,6 +107,7 @@ export function TrackingSettingsPanel() {
 
 function TrackingSettingsContent() {
   const settings = useTrackingSettingsStore();
+  const performance = usePerformanceStore();
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const previousFocus = document.activeElement;
@@ -215,8 +217,9 @@ function TrackingSettingsContent() {
           <label className="block text-[10px] uppercase tracking-wider text-white/70">
             Live tracking path
             <WakandanSelect aria-label="Live tracking path" value={settings.trackingEngine}
-              onChange={event => { cancelBackendBenchmark(); settings.setPreference('trackingEngine', event.target.value as 'compatible' | 'worker'); }} className="mt-2 w-full">
+              onChange={event => { cancelBackendBenchmark(); settings.setPreference('trackingEngine', event.target.value as 'compatible' | 'resized' | 'worker'); }} className="mt-2 w-full">
               <option value="compatible">Compatible camera · recommended</option>
+              <option value="resized">Resized camera · experimental</option>
               <option value="worker">Worker · experimental</option>
             </WakandanSelect>
           </label>
@@ -226,7 +229,19 @@ function TrackingSettingsContent() {
               settings.setPreference('trackingEngine', 'compatible');
               settings.restartTracking();
             }}>Restore live tracking</button>
-          <p className="text-[9px] leading-relaxed text-white/50">Compatible camera uses the original direct-video input. Use Restore if hands stop responding; the camera stays connected and your music settings are retained.</p>
+          <p className="text-[9px] leading-relaxed text-white/50">Compatible camera uses the original direct-video input. Resized camera tests smaller input on the main thread. Auto adjusts input size only on resized/worker paths. Use Restore if hands stop responding.</p>
+          <label className="block text-[10px] text-white/70">Camera capture
+            <WakandanSelect aria-label="Camera capture profile" value={settings.cameraProfile ?? 'standard'} onChange={event => {
+              cancelBackendBenchmark(); settings.setPreference('cameraProfile', event.target.value as 'standard' | 'compact');
+            }} className="mt-2 w-full bg-black">
+              <option value="standard">Standard · prefer 1280 × 720 / 60 FPS</option>
+              <option value="compact">Compact experiment · prefer 640 × 480 / 30 FPS</option>
+            </WakandanSelect>
+          </label>
+          <p className="font-mono text-[9px] text-white/60">Camera: {performance.cameraWidth ?? '?'} × {performance.cameraHeight ?? '?'} · {performance.cameraFps?.toFixed(1) ?? '?'} FPS negotiated</p>
+          <p className="font-mono text-[9px] text-white/60">Gesture: {performance.gestureMs?.toFixed(1) ?? '—'} ms · dispatch/subscribers: {performance.subscribersMs?.toFixed(1) ?? '—'} ms</p>
+          <p className="font-mono text-[9px] text-white/60">Inference median/p95: {performance.inferenceMedianMs?.toFixed(1) ?? '—'} / {performance.inferenceP95Ms?.toFixed(1) ?? '—'} ms · long tasks: {performance.longTasks}</p>
+          <p role="status" className="text-[9px] text-white/60">{performance.protectionReason ?? 'Full visual quality'}{settings.trackingEngine === 'compatible' ? ' · original input size preserved' : ''}</p>
         </div>
         <BackendBenchmarkPanel />
         <TrackingCapturePanel />

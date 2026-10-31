@@ -3,8 +3,8 @@ import { toast } from '../store/toastStore';
 export function registerServiceWorker() {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
 
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').then(registration => {
+  const register = () => {
+    navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then(registration => {
       if (registration.waiting) {
         toast.info('An update is ready. Restart Kasync.x when your session is saved.', 7000);
       }
@@ -19,5 +19,7 @@ export function registerServiceWorker() {
     }).catch(error => {
       console.warn('Offline support could not be enabled:', error);
     });
-  }, { once: true });
+  };
+  if (document.readyState === 'complete') register();
+  else window.addEventListener('load', register, { once: true });
 }

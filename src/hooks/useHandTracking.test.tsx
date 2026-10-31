@@ -138,7 +138,7 @@ describe('camera frame scheduling', () => {
 });
 
 describe('worker failure recovery', () => {
-  it('records the fallback reason and downscales main-thread inference', async () => {
+  it('records the fallback reason and restores compatible direct-video inference', async () => {
     vi.stubGlobal('Worker', TrackingWorkerMock);
     vi.stubGlobal('createImageBitmap', vi.fn());
     vi.stubGlobal('navigator', { mediaDevices: {
@@ -166,10 +166,10 @@ describe('worker failure recovery', () => {
       expect(useTrackingSettingsStore.getState().fallbackReason).toBe('GPU context unavailable');
       await act(async () => { nextFrame(100); });
       await waitFor(() => expect(mainDetect).toHaveBeenCalledTimes(1));
-      expect(drawImage).toHaveBeenCalledWith(video, 0, 0, 460, 259);
-      expect(mainDetect.mock.calls[0][0]).toBeInstanceOf(HTMLCanvasElement);
-      expect(useTrackingSettingsStore.getState().inferenceWidth).toBe(460);
-      expect(useTrackingSettingsStore.getState().inferenceHeight).toBe(259);
+      expect(drawImage).not.toHaveBeenCalled();
+      expect(mainDetect.mock.calls[0][0]).toBe(video);
+      expect(useTrackingSettingsStore.getState().inferenceWidth).toBe(1280);
+      expect(useTrackingSettingsStore.getState().inferenceHeight).toBe(720);
     } finally { hook.unmount(); }
     expect(mainClose).toHaveBeenCalledTimes(1);
   });

@@ -6,7 +6,8 @@ import { DEFAULT_PINCH_ATTACK, DEFAULT_PINCH_RELEASE, PINCH_METRIC_VERSION, load
 export type TrackingQuality = 'auto' | 'audio' | 'performance' | 'balanced' | 'quality';
 
 export interface TrackingPreferences {
-  trackingEngine: 'compatible' | 'worker';
+  cameraProfile?: 'standard' | 'compact';
+  trackingEngine: 'compatible' | 'resized' | 'worker';
   quality: TrackingQuality;
   smoothingAlpha: number;
   pinchThreshold: number;
@@ -38,6 +39,7 @@ interface TrackingSettingsState extends TrackingPreferences, TrackingMetricsSnap
 const STORAGE_KEY = 'kasync-tracking-v1';
 
 export const DEFAULT_TRACKING_PREFERENCES: TrackingPreferences = {
+  cameraProfile: 'standard',
   trackingEngine: 'compatible',
   quality: 'auto',
   smoothingAlpha: 0.72,
@@ -69,6 +71,7 @@ function persistPreferences(preferences: TrackingPreferences) {
 
 function selectPreferences(state: TrackingSettingsState): TrackingPreferences {
   return {
+    cameraProfile: state.cameraProfile ?? 'standard',
     trackingEngine: state.trackingEngine,
     quality: state.quality,
     smoothingAlpha: state.smoothingAlpha,
@@ -81,7 +84,8 @@ function selectPreferences(state: TrackingSettingsState): TrackingPreferences {
 }
 
 export function getTargetInferenceFps(quality: TrackingQuality, lowPerformance: boolean): number {
-  if (lowPerformance) return 18;
+  // Visual protection must not silently lower the input sampling rate.
+  void lowPerformance;
   switch (quality) {
     case 'audio': return 36;
     case 'performance': return 24;

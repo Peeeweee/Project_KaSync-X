@@ -15,6 +15,8 @@ import { useLooperStore } from '../store/looperState';
 import { useMusicStore, type EffectsState, type InstrumentMode, type InstrumentType } from '../store/musicState';
 import { useSessionStore } from '../store/sessionState';
 import { useSongStore, type Song, type SongChord, type SongSection } from '../store/songStore';
+import { readAsyncProject, writeAsyncProject } from './asyncStorage';
+import { usePerformanceStore } from '../diagnostics/performanceState';
 import {
   useTrackingSettingsStore,
   type TrackingPreferences,
@@ -281,6 +283,7 @@ export function captureSession(name = useSessionStore.getState().projectName): K
       autoAdvanceEnabled: songMode.autoAdvanceEnabled,
     },
     tracking: {
+      cameraProfile: tracking.cameraProfile ?? 'standard',
       trackingEngine: tracking.trackingEngine,
       quality: tracking.quality,
       smoothingAlpha: tracking.smoothingAlpha,
@@ -302,6 +305,10 @@ export function parseSessionText(raw: string): KasyncSessionDocument {
   } catch {
     throw new Error('This is not valid JSON.');
   }
+  return normalizeSessionDocument(parsed);
+}
+
+function normalizeSessionDocument(parsed: unknown): KasyncSessionDocument {
   if (!isRecord(parsed) || parsed.kind !== 'kasync-session') throw new Error('This is not a Kasync.x session file.');
   if (parsed.version !== 1 && parsed.version !== SESSION_VERSION) {
     throw new Error(`Unsupported session version: ${String(parsed.version)}.`);
@@ -368,7 +375,8 @@ export function parseSessionText(raw: string): KasyncSessionDocument {
       autoAdvanceEnabled: bool(songMode.autoAdvanceEnabled, true),
     },
     tracking: {
-      trackingEngine: tracking.trackingEngine === 'worker' ? 'worker' : 'compatible',
+      cameraProfile: tracking.cameraProfile === 'compact' ? 'compact' : 'standard',
+      trackingEngine: tracking.trackingEngine === 'worker' || tracking.trackingEngine === 'resized' ? tracking.trackingEngine : 'compatible',
       quality,
       smoothingAlpha: number(tracking.smoothingAlpha, 0.5, 0.2, 0.85),
       pinchThreshold,
@@ -383,8 +391,37 @@ export function parseSessionText(raw: string): KasyncSessionDocument {
 
 let applyingSession = false;
 let autosaveTimer: ReturnType<typeof setTimeout> | null = null;
+let idleSave: number | null = null;
+let dirty = false;
+let revision = 0;
+let lastSaveStamp = 0;
+let asyncStorageAvailable: boolean | null = null;
+let writeQueue: Promise<unknown> = Promise.resolve();
+
+function cancelScheduledSave() {
+  if (autosaveTimer !== null) clearTimeout(autosaveTimer);
+  autosaveTimer = null;
+  if (idleSave !== null) window.cancelIdleCallback?.(idleSave);
+  idleSave = null;
+}
+
+function queueWrite(session: KasyncSessionDocument) {
+  const write = writeQueue.catch(() => {}).then(() => writeAsyncProject(session));
+  writeQueue = write;
+  return write;
+}
+
+function snapshotForSave() {
+  const session = captureSession();
+  lastSaveStamp = Math.max(Date.now(), lastSaveStamp + 1);
+  session.meta.savedAt = lastSaveStamp;
+  return session;
+}
 
 export function applySession(session: KasyncSessionDocument) {
+  cancelScheduledSave();
+  revision++;
+  dirty = true;
   applyingSession = true;
   try {
     useLooperStore.setState({
@@ -424,20 +461,88 @@ export function applySession(session: KasyncSessionDocument) {
   } finally {
     applyingSession = false;
   }
+  scheduleAutosave();
 }
 
 export function saveAutosave(): boolean {
+  cancelScheduledSave();
+  const saveRevision = ++revision;
   try {
     useSessionStore.getState().setSaveStatus('saving');
-    const session = captureSession();
-    localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
+    const startedAt = performance.now();
+    const session = snapshotForSave();
+    const serialized = JSON.stringify(session);
+    const snapshotAt = performance.now();
+    localStorage.setItem(SESSION_STORAGE_KEY, serialized);
+    usePerformanceStore.setState({ saveSnapshotMs: snapshotAt - startedAt,
+      saveWriteMs: performance.now() - snapshotAt, saveBytes: new Blob([serialized]).size });
+    dirty = false;
+    // Keep async storage in order even when a user explicitly saves mid-write.
+    if (asyncStorageAvailable !== false) void queueWrite(session).then(() => {
+      asyncStorageAvailable = true;
+    }).catch(() => { asyncStorageAvailable = false; });
     useSessionStore.getState().setSaveStatus('saved', session.meta.savedAt);
     return true;
   } catch (error) {
     console.error('Session autosave failed:', error);
+    if (saveRevision === revision) dirty = true;
     useSessionStore.getState().setSaveStatus('error');
     return false;
   }
+}
+
+/** Structured-clone persistence avoids full JSON encoding on ordinary autosaves. */
+export async function saveAutosaveAsync(): Promise<boolean> {
+  if (asyncStorageAvailable === false) return saveAutosave();
+  const saveRevision = revision;
+  const startedAt = performance.now();
+  const session = snapshotForSave();
+  const snapshotAt = performance.now();
+  try {
+    await queueWrite(session);
+    asyncStorageAvailable = true;
+    usePerformanceStore.setState({ saveSnapshotMs: snapshotAt - startedAt,
+      saveWriteMs: performance.now() - snapshotAt, saveBytes: null });
+    if (saveRevision === revision) {
+      dirty = false;
+      useSessionStore.getState().setSaveStatus('saved', session.meta.savedAt);
+    }
+    return true;
+  } catch {
+    asyncStorageAvailable = false;
+    // Private browsing/storage restrictions retain the established local fallback.
+    if (saveRevision === revision) return saveAutosave();
+    return false;
+  }
+}
+
+export async function restoreLatestAutosave(): Promise<boolean> {
+  let latest: KasyncSessionDocument | null = null;
+  let fromAsyncStorage = false;
+  try {
+    const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+    if (raw) latest = parseSessionText(raw);
+  } catch { /* Try the async copy if the legacy copy is unavailable/damaged. */ }
+  try {
+    const stored = await readAsyncProject();
+    asyncStorageAvailable = true;
+    if (stored) {
+      const candidate = normalizeSessionDocument(stored);
+      if (!latest || candidate.meta.savedAt >= latest.meta.savedAt) {
+        latest = candidate;
+        fromAsyncStorage = true;
+      }
+    }
+  } catch { asyncStorageAvailable = false; /* Legacy localStorage is still supported. */ }
+  if (!latest) return false;
+  lastSaveStamp = Math.max(lastSaveStamp, latest.meta.savedAt);
+  applySession(latest);
+  cancelScheduledSave();
+  dirty = false;
+  useSessionStore.getState().setSaveStatus('saved', latest.meta.savedAt);
+  // Migrate the old copy without deleting the fallback.
+  if (!fromAsyncStorage && asyncStorageAvailable !== false) void queueWrite(latest).catch(() => { asyncStorageAvailable = false; });
+  return true;
 }
 
 export function restoreAutosave(): boolean {
@@ -446,6 +551,8 @@ export function restoreAutosave(): boolean {
     if (!raw) return false;
     const session = parseSessionText(raw);
     applySession(session);
+    cancelScheduledSave();
+    dirty = false;
     useSessionStore.getState().setSaveStatus('saved', session.meta.savedAt);
     return true;
   } catch (error) {
@@ -457,11 +564,15 @@ export function restoreAutosave(): boolean {
 
 function scheduleAutosave() {
   if (applyingSession) return;
+  dirty = true;
+  revision++;
   useSessionStore.getState().setSaveStatus('saving');
-  if (autosaveTimer) clearTimeout(autosaveTimer);
+  cancelScheduledSave();
   autosaveTimer = setTimeout(() => {
     autosaveTimer = null;
-    saveAutosave();
+    if (window.requestIdleCallback) {
+      idleSave = window.requestIdleCallback(() => { idleSave = null; void saveAutosaveAsync(); }, { timeout: 1500 });
+    } else void saveAutosaveAsync();
   }, 750);
 }
 
@@ -496,6 +607,7 @@ export function startSessionPersistence(): () => void {
         state.pinchThreshold !== previous.pinchThreshold ||
         state.pinchReleaseThreshold !== previous.pinchReleaseThreshold ||
         state.mirrorCamera !== previous.mirrorCamera || state.showHandOverlay !== previous.showHandOverlay ||
+        state.cameraProfile !== previous.cameraProfile ||
         state.trackingEngine !== previous.trackingEngine
       ) scheduleAutosave();
     }),
@@ -507,7 +619,7 @@ export function startSessionPersistence(): () => void {
     }),
   ];
 
-  const flush = () => saveAutosave();
+  const flush = () => { if (dirty) saveAutosave(); };
   const flushWhenHidden = () => {
     if (document.visibilityState === 'hidden') flush();
   };
@@ -516,7 +628,8 @@ export function startSessionPersistence(): () => void {
 
   return () => {
     unsubscribers.forEach(unsubscribe => unsubscribe());
-    if (autosaveTimer) clearTimeout(autosaveTimer);
+    flush();
+    cancelScheduledSave();
     window.removeEventListener('beforeunload', flush);
     document.removeEventListener('visibilitychange', flushWhenHidden);
   };

@@ -12,6 +12,7 @@ function respond(message: HandTrackingWorkerResponse) {
 async function createLandmarker(
   wasmRoot: string,
   modelAssetPath: string,
+  delegate?: 'GPU' | 'CPU',
 ): Promise<{ landmarker: HandLandmarker; backend: TrackingBackend }> {
   const vision = await FilesetResolver.forVisionTasks(wasmRoot);
   const sharedOptions = {
@@ -21,6 +22,13 @@ async function createLandmarker(
     minHandPresenceConfidence: 0.5,
     minTrackingConfidence: 0.5,
   };
+
+  if (delegate) {
+    const landmarker = await HandLandmarker.createFromOptions(vision, {
+      ...sharedOptions, baseOptions: { modelAssetPath, delegate },
+    });
+    return { landmarker, backend: delegate === 'GPU' ? 'worker-gpu' : 'worker-cpu' };
+  }
 
   try {
     const landmarker = await HandLandmarker.createFromOptions(vision, {
@@ -37,10 +45,10 @@ async function createLandmarker(
   }
 }
 
-async function initialize(wasmRoot: string, modelAssetPath: string) {
+async function initialize(wasmRoot: string, modelAssetPath: string, delegate?: 'GPU' | 'CPU') {
   try {
     handLandmarker?.close();
-    const result = await createLandmarker(wasmRoot, modelAssetPath);
+    const result = await createLandmarker(wasmRoot, modelAssetPath, delegate);
     handLandmarker = result.landmarker;
     lastVideoTime = -1;
     respond({ type: 'INIT_DONE', backend: result.backend });
@@ -80,7 +88,7 @@ self.onmessage = (event: MessageEvent<HandTrackingWorkerRequest>) => {
       void runBackendBenchmark(message, respond);
       break;
     case 'INIT':
-      void initialize(message.wasmRoot, message.modelAssetPath);
+      void initialize(message.wasmRoot, message.modelAssetPath, message.delegate);
       break;
     case 'PROCESS':
       processFrame(message.image, message.timestamp, message.requestId);

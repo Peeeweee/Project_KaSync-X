@@ -9,6 +9,7 @@ export type HandTrackingWorkerRequest =
       type: 'INIT';
       wasmRoot: string;
       modelAssetPath: string;
+      delegate?: 'GPU' | 'CPU';
     }
   | {
       type: 'PROCESS';

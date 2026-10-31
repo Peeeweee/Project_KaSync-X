@@ -2,6 +2,7 @@ import * as Tone from 'tone';
 import { useLooperStore } from '../store/looperState';
 import { useMidiStore } from '../midi/midiManager';
 import { useTrackingSettingsStore } from '../store/trackingSettings';
+import { usePerformanceStore } from './performanceState';
 
 export function createSystemReport() {
   const rawContext = Tone.getContext().rawContext as AudioContext;
@@ -11,6 +12,8 @@ export function createSystemReport() {
   return {
     generatedAt: new Date().toISOString(),
     app: 'Kasync.x',
+    performance: { ...usePerformanceStore.getState(),
+      timingScope: 'Software timings only; excludes physical motion, sensor buffering, and audible output delay.' },
     environment: {
       userAgent: navigator.userAgent,
       platform: navigator.platform,
@@ -31,6 +34,7 @@ export function createSystemReport() {
       loopBars: looper.loopBars,
     },
     tracking: {
+      cameraProfile: tracking.cameraProfile,
       backend: tracking.backend,
       trackingEngine: tracking.trackingEngine,
       fallbackReason: tracking.fallbackReason,

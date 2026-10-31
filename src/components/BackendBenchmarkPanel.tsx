@@ -1,4 +1,4 @@
-import { cancelBackendBenchmark, downloadBackendBenchmark, startBackendBenchmark, useBackendBenchmarkStore } from '../diagnostics/backendBenchmark';
+import { cancelBackendBenchmark, downloadBackendBenchmark, startBackendBenchmark, useBackendBenchmarkStore, startInputValidation, downloadInputValidation, useInputValidationStore } from '../diagnostics/backendBenchmark';
 import { useTrackingCaptureStore } from '../diagnostics/trackingCapture';
 import { useTrackingSettingsStore } from '../store/trackingSettings';
 
@@ -7,6 +7,7 @@ export function BackendBenchmarkPanel() {
   const { status, message, report } = useBackendBenchmarkStore();
   const captureStatus = useTrackingCaptureStore(state => state.status);
   const backend = useTrackingSettingsStore(state => state.backend);
+  const inputReport = useInputValidationStore(state => state.report);
   const active = status === 'capturing' || status === 'running';
   const gpu = report?.results.find(result => result.delegate === 'GPU');
   const cpu = report?.results.find(result => result.delegate === 'CPU');
@@ -15,6 +16,16 @@ export function BackendBenchmarkPanel() {
   const ratio = gpu && cpu ? Math.max(gpu.averageMs, cpu.averageMs) / Math.max(0.001, Math.min(gpu.averageMs, cpu.averageMs)) : null;
   return <section aria-label="GPU versus CPU benchmark" className="space-y-3 border-t border-white/10 pt-4">
     <h3 className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--color-secondary)]">GPU vs CPU benchmark</h3>
+    <div className="space-y-2">
+      <button type="button" className={buttonClass} disabled={active || !backend || captureStatus !== 'idle'} onClick={() => void startInputValidation()}>Compare camera inputs</button>
+      <button type="button" className={buttonClass} disabled={active || !inputReport} onClick={downloadInputValidation}>Export input comparison</button>
+      <p className="text-[9px] text-white/55">Hold hands in view for 12 snapshots. Checks original video, full/resized canvas and worker transport. Playing pauses during the check. Empty results never select a faster path.</p>
+      {inputReport && <table className="w-full text-left font-mono text-[9px] text-white/70">
+        <caption>Frames matching direct-video hand count (transport check, not accuracy)</caption>
+        <thead><tr><th>Input</th><th>Agreement</th></tr></thead>
+        <tbody>{(['canvas', 'resized', 'workerFull', 'workerResized'] as const).map(key => <tr key={key}><td>{key}</td><td>{inputReport.samples.some(sample => sample.direct > 0) ? `${inputReport.samples.filter(sample => sample[key] === sample.direct).length} / ${inputReport.samples.length}` : 'No baseline hands'}</td></tr>)}</tbody>
+      </table>}
+    </div>
     <p className="text-[9px] leading-relaxed text-white/55">Move your hands while 12 frames are collected. Both backends replay that same clip with the same model and resolution. Live tracking and gesture playing pause during comparison, then resume automatically.</p>
     <div className="flex flex-wrap gap-2">
       <button type="button" className={buttonClass} disabled={!active && (!backend || captureStatus !== 'idle')}

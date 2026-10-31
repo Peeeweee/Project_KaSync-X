@@ -4,6 +4,7 @@ import { TrackAudioLayer } from '../audio/trackAudioLayer';
 import { InstrumentService } from '../audio/synth';
 import { midiManager } from '../midi/midiManager';
 import { toast } from '../store/toastStore';
+import { usePerformanceStore } from '../diagnostics/performanceState';
 import type { TrackEvent } from './trackModel';
 import {
   durationBetweenTicks,
@@ -139,6 +140,7 @@ export class LooperService {
   }
 
   private async initializeAudioContext() {
+    const startedAt = performance.now();
     await Tone.start();
     if (Tone.context.state !== 'running') await Tone.context.resume();
     // Gesture notes are immediate input; keep only a small scheduling buffer.
@@ -147,6 +149,7 @@ export class LooperService {
     this.ensureAudioGraph();
     this.attachLifecycleListeners();
     this.audioInitialized = true;
+    usePerformanceStore.setState({ audioInitMs: performance.now() - startedAt });
   }
 
   public startAudioContext(): Promise<void> {
@@ -319,6 +322,7 @@ export class LooperService {
   }
 
   public triggerChord(notes: string[], velocity: number) {
+    const startedAt = performance.now();
     this.ensureAudioGraph();
     if (Tone.context.state !== 'running') Tone.context.resume().catch(() => {});
 
@@ -326,6 +330,7 @@ export class LooperService {
       !notes.every((note, index) => note === this.liveCurrentNotes[index]);
 
     this.directInstrument?.triggerChord(notes, velocity);
+    usePerformanceStore.setState({ audioDispatchMs: performance.now() - startedAt });
     if (!notesChanged && this.liveCurrentNotes.length > 0) return;
 
     if (this.liveCurrentNotes.length > 0) {

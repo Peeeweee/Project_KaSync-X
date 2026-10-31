@@ -1,7 +1,9 @@
 import type { TrackingQuality } from '../store/trackingSettings';
 
-export function inferenceDimensions(width: number, height: number, quality: TrackingQuality, low: boolean) {
-  const target = low ? 360 : quality === 'quality' ? 540 : quality === 'audio' || quality === 'performance' ? 400 : 460;
+export function inferenceDimensions(width: number, height: number, quality: TrackingQuality, low: boolean, adaptiveLevel = 0) {
+  void low;
+  const target = quality === 'auto' && adaptiveLevel > 0 ? (adaptiveLevel === 1 ? 400 : 360)
+    : quality === 'quality' ? 540 : quality === 'audio' || quality === 'performance' ? 400 : 460;
   const outputWidth = Math.min(width, target);
   return { width: outputWidth, height: Math.max(1, Math.round(outputWidth * height / width)) };
 }
@@ -11,8 +13,8 @@ export class MainInferenceFrame {
   private canvas: HTMLCanvasElement | null = null;
   private context: CanvasRenderingContext2D | null = null;
 
-  capture(video: HTMLVideoElement, quality: TrackingQuality, low: boolean): HTMLVideoElement | HTMLCanvasElement {
-    const size = inferenceDimensions(video.videoWidth, video.videoHeight, quality, low);
+  capture(video: HTMLVideoElement, quality: TrackingQuality, low: boolean, adaptiveLevel = 0): HTMLVideoElement | HTMLCanvasElement {
+    const size = inferenceDimensions(video.videoWidth, video.videoHeight, quality, low, adaptiveLevel);
     if (size.width === video.videoWidth) return video;
     if (!this.canvas) {
       this.canvas = document.createElement('canvas');
@@ -26,8 +28,14 @@ export class MainInferenceFrame {
   }
 }
 
-export async function captureInferenceBitmap(video: HTMLVideoElement, quality: TrackingQuality, low: boolean): Promise<ImageBitmap> {
-  const size = inferenceDimensions(video.videoWidth, video.videoHeight, quality, low);
+export async function captureInferenceBitmap(video: HTMLVideoElement, quality: TrackingQuality, low: boolean, adaptiveLevel = 0): Promise<ImageBitmap> {
+  // Explicit canvas rasterization avoids browser-specific video-bitmap resizing.
+  // The caller keeps one request in flight, so this shared canvas is never queued.
+  let frame = bitmapFrames.get(video);
+  if (!frame) { frame = new MainInferenceFrame(); bitmapFrames.set(video, frame); }
+  const input = frame.capture(video, quality, low, adaptiveLevel);
+  if (input !== video) return createImageBitmap(input);
+  const size = inferenceDimensions(video.videoWidth, video.videoHeight, quality, low, adaptiveLevel);
   if (video.videoWidth > size.width && video.videoHeight > 0) {
     try {
       return await createImageBitmap(video, { resizeWidth: size.width, resizeHeight: size.height, resizeQuality: 'low' });
@@ -35,3 +43,6 @@ export async function captureInferenceBitmap(video: HTMLVideoElement, quality: T
   }
   return createImageBitmap(video);
 }
+
+// Weak ownership allows the camera/video and its raster buffer to be collected.
+const bitmapFrames = new WeakMap<HTMLVideoElement, MainInferenceFrame>();

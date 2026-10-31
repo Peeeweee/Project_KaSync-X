@@ -45,8 +45,7 @@ export function CanvasOverlay() {
     const ctx = canvas.getContext('2d', { alpha: true });
     if (!ctx) return;
 
-    let animationId: number;
-    let frameCount = 0;
+    let animationId: number | null = null;
     let lastHands: HandData[] | null = null;
     let lastDrawKey = '';
     // Cache the video element once — avoids document.querySelector('video') at 60 fps
@@ -60,9 +59,7 @@ export function CanvasOverlay() {
     };
 
     const draw = () => {
-      animationId = requestAnimationFrame(draw);
-      frameCount++;
-      if (document.body.classList.contains('low-perf-mode') && frameCount % 3 !== 0) return;
+      animationId = null;
 
       const { clientWidth, clientHeight } = canvas.parentElement || document.body;
       const resized = canvas.width !== clientWidth || canvas.height !== clientHeight;
@@ -190,10 +187,29 @@ export function CanvasOverlay() {
 
     };
 
+    const invalidate = () => {
+      if (animationId === null) animationId = requestAnimationFrame(draw);
+    };
+    const unsubscribeHands = useHandStore.subscribe(invalidate);
+    const unsubscribeSettings = useTrackingSettingsStore.subscribe((state, previous) => {
+      if (state.mirrorCamera !== previous.mirrorCamera || state.showHandOverlay !== previous.showHandOverlay) invalidate();
+    });
+    const resize = new ResizeObserver(invalidate);
+    resize.observe(canvas.parentElement || document.body);
+    const video = getVideo();
+    video?.addEventListener('resize', invalidate);
+    video?.addEventListener('loadedmetadata', invalidate);
+    window.addEventListener('resize', invalidate);
     draw();
 
     return () => {
-      cancelAnimationFrame(animationId);
+      if (animationId !== null) cancelAnimationFrame(animationId);
+      unsubscribeHands();
+      unsubscribeSettings();
+      resize.disconnect();
+      video?.removeEventListener('resize', invalidate);
+      video?.removeEventListener('loadedmetadata', invalidate);
+      window.removeEventListener('resize', invalidate);
     };
   }, []);
 

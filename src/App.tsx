@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import * as Tone from 'tone';
 import { applyMasterVolume } from './audio/transitions';
 import { CameraFeed } from './components/CameraFeed';
@@ -6,16 +6,13 @@ import { CanvasOverlay } from './components/CanvasOverlay';
 import { RootWheel } from './components/RootWheel';
 import { QualityWheel } from './components/QualityWheel';
 import { SongPalette } from './components/SongPalette';
-import { SongPanel } from './components/SongPanel';
 import { TransportBar } from './components/TransportBar';
 import { Visualizer } from './components/Visualizer';
 import { MixerPanel } from './components/MixerPanel';
 import { InstrumentPanel } from './components/InstrumentPanel';
 import { TutorialOverlay } from './components/TutorialOverlay';
-import { MidiPanel } from './components/MidiPanel';
 import { ToastContainer } from './components/ToastContainer';
 import { SessionPanel } from './components/SessionPanel';
-import { ArrangementPanel } from './components/ArrangementPanel';
 import { CenterReadout } from './components/CenterReadout';
 import { VolumeRing } from './components/VolumeRing';
 import { looperService } from './looper/recorder';
@@ -32,12 +29,20 @@ import { useTrackingSettingsStore } from './store/trackingSettings';
 import { saveAutosave } from './session/sessionManager';
 import { toast } from './store/toastStore';
 import { useArrangementStore } from './store/arrangementState';
+import { useMidiStore } from './midi/midiManager';
 import './index.css';
+
+const SongPanel = lazy(() => import('./components/SongPanel').then(module => ({ default: module.SongPanel })));
+const MidiPanel = lazy(() => import('./components/MidiPanel').then(module => ({ default: module.MidiPanel })));
+const ArrangementPanel = lazy(() => import('./components/ArrangementPanel').then(module => ({ default: module.ArrangementPanel })));
 
 function App() {
   const [audioStarted, setAudioStarted] = useState(false);
   const isLowPerf = usePerformanceMonitor();
   const mode = useMusicStore(state => state.mode);
+  const songPanelOpen = useSongStore(state => state.isSongPanelOpen);
+  const midiPanelOpen = useMidiStore(state => state.isPanelOpen);
+  const arrangementOpen = useArrangementStore(state => state.isOpen);
 
   // ── Hand-gesture instrument switching ──
   useInstrumentGesture();
@@ -207,7 +212,7 @@ function App() {
           {mode === 'Song' && <SongPalette />}
           <VolumeRing />
           <VolumeRing kind="effects" />
-          <SongPanel />
+          {songPanelOpen && <Suspense fallback={<PanelLoading />}><SongPanel /></Suspense>}
         </>
       )}
 
@@ -254,10 +259,10 @@ function App() {
       </div>
       
       <TutorialOverlay />
-      <MidiPanel />
+      {midiPanelOpen && <Suspense fallback={<PanelLoading />}><MidiPanel /></Suspense>}
       <ToastContainer />
       <SessionPanel />
-      <ArrangementPanel />
+      {arrangementOpen && <Suspense fallback={<PanelLoading />}><ArrangementPanel /></Suspense>}
       <div className="sr-only" aria-live="polite">
         Transport {isLowPerf ? 'performance protection enabled' : 'ready'}.
       </div>
@@ -266,3 +271,7 @@ function App() {
 }
 
 export default App;
+
+function PanelLoading() {
+  return <div role="status" className="absolute top-20 right-6 z-[100] bg-black/90 p-4 text-sm text-white">Opening controls…</div>;
+}

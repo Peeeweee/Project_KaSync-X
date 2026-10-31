@@ -6,6 +6,7 @@ import type { HandData } from '../store/handState';
 import { useTrackingSettingsStore, getTargetInferenceFps } from '../store/trackingSettings';
 import { attachBenchmarkVideo, isBenchmarkActive } from '../diagnostics/backendBenchmark';
 import { recordTrackingCapture } from '../diagnostics/trackingCapture';
+import { usePerformanceStore } from '../diagnostics/performanceState';
 import { MainInferenceFrame, captureInferenceBitmap } from '../tracking/inferenceFrame';
 import { HandEmaFilter } from '../tracking/emaFilter';
 import { computeGestures } from '../tracking/gestureRecognizer';
@@ -51,6 +52,7 @@ function sortDetections(landmarks: Landmark[][], handednesses: Category[][], wor
 
 export function useHandTracking(videoRef: RefObject<HTMLVideoElement | null>, deviceId?: string) {
   const trackingEngine = useTrackingSettingsStore(state => state.trackingEngine);
+  const cameraProfile = useTrackingSettingsStore(state => state.cameraProfile ?? 'standard');
   const restartGeneration = useTrackingSettingsStore(state => state.restartGeneration);
   const [isReady, setIsReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -90,6 +92,7 @@ export function useHandTracking(videoRef: RefObject<HTMLVideoElement | null>, de
   ) => {
     const video = videoRef.current;
     if (!video || isBenchmarkActive()) return;
+    const gestureStartedAt = performance.now();
 
     const detections = sortDetections(landmarks, handednesses, worldLandmarks);
     const rawLandmarks = detections.map(detection => detection.landmarks);
@@ -154,14 +157,20 @@ export function useHandTracking(videoRef: RefObject<HTMLVideoElement | null>, de
     });
 
     const handStore = useHandStore.getState();
+    const publishStartedAt = performance.now();
     handStore.setHands(rawHands, roleAssignedHands);
     const completedAt = performance.now();
     recordTrackingCapture(completedAt, inferenceMs,
-      completedAt - requestStartedAtRef.current, captureLatencyRef.current, roleAssignedHands);
+      completedAt - requestStartedAtRef.current, captureLatencyRef.current, roleAssignedHands,
+      { gestureMs: publishStartedAt - gestureStartedAt, subscribersMs: completedAt - publishStartedAt });
     const metrics = metricsRef.current.record(
       completedAt, completedAt - requestStartedAtRef.current, captureLatencyRef.current,
+      inferenceMs, publishStartedAt - gestureStartedAt, completedAt - publishStartedAt,
     );
-    if (metrics) useTrackingSettingsStore.getState().setRuntime({ inferenceLatencyMs: inferenceMs, ...metrics });
+    if (metrics) {
+      usePerformanceStore.setState(metricsRef.current.details);
+      useTrackingSettingsStore.getState().setRuntime({ inferenceLatencyMs: inferenceMs, ...metrics });
+    }
   };
 
   useEffect(() => {
@@ -184,14 +193,12 @@ export function useHandTracking(videoRef: RefObject<HTMLVideoElement | null>, de
     setCameraReady(false);
     setError(null);
 
-    const preferredConstraints: MediaTrackConstraints = deviceId
-      ? {
-          deviceId: { exact: deviceId },
-          width: { ideal: 1280 },
-          height: { ideal: 720 },
-          frameRate: { ideal: 60, min: 30 },
-        }
-      : { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 60, min: 30 } };
+    const preferredConstraints: MediaTrackConstraints = {
+      ...(deviceId ? { deviceId: { exact: deviceId } } : {}),
+      width: { ideal: cameraProfile === 'compact' ? 640 : 1280 },
+      height: { ideal: cameraProfile === 'compact' ? 480 : 720 },
+      frameRate: { ideal: cameraProfile === 'compact' ? 30 : 60, min: 30 },
+    };
 
     const attachStream = async (nextStream: MediaStream) => {
       if (!active) {
@@ -202,6 +209,9 @@ export function useHandTracking(videoRef: RefObject<HTMLVideoElement | null>, de
       video.srcObject = nextStream;
       await video.play();
       if (!active) return;
+      const camera = nextStream.getVideoTracks?.()[0]?.getSettings?.();
+      usePerformanceStore.setState({ cameraWidth: camera?.width ?? (video.videoWidth || null),
+        cameraHeight: camera?.height ?? (video.videoHeight || null), cameraFps: camera?.frameRate ?? null });
       setHasCameraPermission(true);
       setCameraReady(true);
     };
@@ -238,6 +248,7 @@ export function useHandTracking(videoRef: RefObject<HTMLVideoElement | null>, de
       setCameraReady(false);
       stream?.getTracks().forEach(track => track.stop());
       if (video.srcObject === stream) video.srcObject = null;
+      usePerformanceStore.setState({ cameraWidth: null, cameraHeight: null, cameraFps: null });
       emaFilterRef.current.reset();
       roleTrackerRef.current.reset();
       gestureMemoryRef.current.clear();
@@ -246,7 +257,7 @@ export function useHandTracking(videoRef: RefObject<HTMLVideoElement | null>, de
       handStore.setHands([], []);
       handStore.setIsTracking(false);
     };
-  }, [deviceId, videoRef]);
+  }, [deviceId, videoRef, cameraProfile]);
 
   // Initialize the classic worker after camera permission. If workers are blocked,
   // dynamically import MediaPipe and retain a lower-performance main-thread fallback.
@@ -327,11 +338,11 @@ export function useHandTracking(videoRef: RefObject<HTMLVideoElement | null>, de
       setIsReady(false);
       void initializeMainThreadFallback();
     };
-    activateMainFallbackRef.current = () => switchToMainThreadFallback('Camera frame transfer failed three times.');
+    activateMainFallbackRef.current = () => switchToMainThreadFallback('Worker transport failed or timed out.');
 
     try {
-      if (trackingEngine === 'compatible' || typeof createImageBitmap !== 'function') {
-        if (trackingEngine === 'compatible') {
+      if (trackingEngine !== 'worker' || typeof createImageBitmap !== 'function') {
+        if (trackingEngine !== 'worker') {
           void initializeMainThreadFallback();
         } else {
           console.warn('ImageBitmap transfer unavailable; using main-thread tracking.');
@@ -375,6 +386,7 @@ export function useHandTracking(videoRef: RefObject<HTMLVideoElement | null>, de
           processResults(message.landmarks, message.handednesses, message.inferenceMs, message.worldLandmarks);
           continueWorkerInferenceRef.current?.();
         } else if (message.type === 'PROCESS_ERROR') {
+          if (message.requestId !== inFlightRequestRef.current) return;
           if (message.requestId === inFlightRequestRef.current) {
             clearFrameTimeout();
             inFlightRequestRef.current = null;
@@ -433,6 +445,7 @@ export function useHandTracking(videoRef: RefObject<HTMLVideoElement | null>, de
     let pendingFrame: { mediaTime: number } | null = null;
     const cadence = new InferenceCadence();
     metricsRef.current.reset();
+    usePerformanceStore.setState(metricsRef.current.details);
     useTrackingSettingsStore.getState().setRuntime(EMPTY_TRACKING_METRICS);
 
     const runInference = (timestamp: number, mediaTime: number) => {
@@ -465,11 +478,12 @@ export function useHandTracking(videoRef: RefObject<HTMLVideoElement | null>, de
         frameTimeoutRef.current = null;
         if (inFlightRequestRef.current === requestId) {
           inFlightRequestRef.current = null;
+          if (backendRef.current === 'worker') activateMainFallbackRef.current?.();
         }
       }, 2500);
 
       if (backendRef.current === 'worker' && workerRef.current) {
-        void captureInferenceBitmap(video, settings.quality, settings.isLowPerformance)
+        void captureInferenceBitmap(video, settings.quality, settings.isLowPerformance, usePerformanceStore.getState().adaptiveLevel)
           .then(image => {
             if (!active || isBenchmarkActive() || !workerRef.current || inFlightRequestRef.current !== requestId) {
               if (inFlightRequestRef.current === requestId) {
@@ -508,9 +522,9 @@ export function useHandTracking(videoRef: RefObject<HTMLVideoElement | null>, de
         }
         try {
           // Compatibility mode preserves the original direct-video path, bypassing bitmap/canvas capture.
-          const input = settings.trackingEngine === 'compatible'
+          const input = settings.trackingEngine !== 'resized'
             ? video
-            : inferenceFrameRef.current.capture(video, settings.quality, settings.isLowPerformance);
+            : inferenceFrameRef.current.capture(video, settings.quality, settings.isLowPerformance, usePerformanceStore.getState().adaptiveLevel);
           captureLatencyRef.current = performance.now() - requestStartedAtRef.current;
           const width = input instanceof HTMLVideoElement ? input.videoWidth : input.width;
           const height = input instanceof HTMLVideoElement ? input.videoHeight : input.height;

@@ -8,6 +8,12 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   plugins: [classicTrackingWorker(), tailwindcss(), react()],
   test: {
+    pool: 'threads',
+    maxWorkers: 4,
+    // Keep transformed modules in the workspace: sandboxed child processes
+    // can resolve Windows temporary directories to different locations.
+    fsModuleCache: true,
+    fsModuleCachePath: 'node_modules/.cache/vitest',
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./src/tests/setup.ts'],

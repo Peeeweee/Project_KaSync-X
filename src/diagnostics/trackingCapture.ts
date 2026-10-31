@@ -3,9 +3,13 @@ import type { HandData } from '../store/handState';
 import { useTrackingSettingsStore } from '../store/trackingSettings';
 import { useMusicStore } from '../store/musicState';
 import { useLiveNoteReleaseStore } from './liveNoteRelease';
+import { usePerformanceStore } from './performanceState';
 
 export type ExpectedGesture = 'unlabelled' | 'no-hands' | 'open' | 'pinch' | 'point';
 export interface CaptureFrame {
+  processing?: { gestureMs: number; subscribersMs: number };
+  adaptiveLevel?: number;
+  camera?: { width: number | null; height: number | null; fps: number | null };
   elapsedMs: number;
   inferenceMs: number;
   pipelineMs: number;
@@ -110,12 +114,15 @@ export function stopTrackingCapture(now = performance.now()) {
 }
 
 /** Called only for completed detections, including empty results. No UI updates per sample. */
-export function recordTrackingCapture(now: number, inferenceMs: number, pipelineMs: number, captureMs: number, hands: HandData[]) {
+export function recordTrackingCapture(now: number, inferenceMs: number, pipelineMs: number, captureMs: number, hands: HandData[], processing?: CaptureFrame['processing']) {
   if (!session || now < session.start) return;
   if (now >= session.start + 30000) { stopTrackingCapture(now); return; }
   if (session.frames.length >= 3600) { stopTrackingCapture(now); return; }
   const settings = useTrackingSettingsStore.getState();
+  const runtime = usePerformanceStore.getState();
   session.frames.push({
+    processing, adaptiveLevel: runtime.adaptiveLevel,
+    camera: { width: runtime.cameraWidth, height: runtime.cameraHeight, fps: runtime.cameraFps },
     elapsedMs: now - session.start, inferenceMs, pipelineMs, captureMs,
     hands: hands.length, pinching: hands.some(hand => hand.isPinching),
     pointing: hands.some(hand => !!hand.isPointPressed),

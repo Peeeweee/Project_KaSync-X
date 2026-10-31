@@ -10,8 +10,8 @@ describe('getTargetInferenceFps', () => {
     expect(getTargetInferenceFps('quality', false)).toBe(30);
   });
 
-  it('protects audio by reducing every mode during sustained low FPS', () => {
-    expect(getTargetInferenceFps('quality', true)).toBe(18);
+  it('keeps gesture sampling intact when visual protection is enabled', () => {
+    expect(getTargetInferenceFps('quality', true)).toBe(30);
   });
 });
 

@@ -3,6 +3,7 @@ import * as Tone from 'tone';
 import { effectDialSettings, useEffectDialStore } from '../store/effectDial';
 import { queueReverbDecay } from './effectDial';
 import { useMusicStore } from '../store/musicState';
+import { usePerformanceStore } from '../diagnostics/performanceState';
 import type { InstrumentType, EffectsState } from '../store/musicState';
 
 // Live voices use immediate attack/release, with a watchdog for lost release events.
@@ -156,6 +157,7 @@ export class InstrumentService {
   }
 
   private switchInstrument(newInstrument: InstrumentType) {
+    const startedAt = performance.now();
     const monitored = this.dryMeter !== null;
     this.stopAudioMonitor();
     const wasPlaying = this.isPlaying;
@@ -166,6 +168,7 @@ export class InstrumentService {
     if (wasPlaying && notes.length > 0) {
       this.triggerChord(notes, 0.7);
     }
+    usePerformanceStore.setState({ instrumentSwitchMs: performance.now() - startedAt });
   }
 
   public triggerChord(notes: string[], velocity: number) {

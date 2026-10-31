@@ -38,13 +38,17 @@ export function Visualizer() {
     const ctx = canvas.getContext('2d', { alpha: true });
     if (!ctx) return;
 
-    let animId: number;
-    let cachedNotes: string[] = [];
+    let animId: number | null = null;
+    let cachedNotes = useMusicStore.getState().playingNotes;
     const glows: GlowState = {};
-    let lastKey = '';
-    let frameCount = 0;
-
-    const unsub = useMusicStore.subscribe(s => { cachedNotes = s.playingNotes; });
+    const wake = () => {
+      if (animId === null && !document.hidden) animId = requestAnimationFrame(drawFrame);
+    };
+    const unsub = useMusicStore.subscribe((s, previous) => {
+      if (s.playingNotes === previous.playingNotes) return;
+      cachedNotes = s.playingNotes;
+      wake();
+    });
 
     const W   = canvas.width;
     const H   = canvas.height;
@@ -110,12 +114,9 @@ export function Visualizer() {
     };
 
     const drawFrame = () => {
-      animId = requestAnimationFrame(drawFrame);
-      frameCount++;
+      animId = null;
+      if (document.hidden) return;
 
-      if (document.body.classList.contains('low-perf-mode') && frameCount % 3 !== 0) return;
-
-      const activeKey = cachedNotes.join(',');
       const active = new Set(cachedNotes);
       const hasNotes = active.size > 0;
 
@@ -135,13 +136,8 @@ export function Visualizer() {
         }
       });
 
-      const keyChanged = activeKey !== lastKey;
-
-      // Throttle to 30 FPS when nothing is animating — halves GPU work during idle
-      if (!keyChanged && !animating) {
-        if (frameCount % 2 !== 0) return;
-      }
-      lastKey = activeKey;
+      // Render the final settled frame, then sleep until notes change.
+      if (animating) wake();
 
       // Update dot indicator
       if (dotRef.current) {
@@ -265,7 +261,12 @@ export function Visualizer() {
     };
 
     drawFrame();
-    return () => { cancelAnimationFrame(animId); unsub(); };
+    document.addEventListener('visibilitychange', wake);
+    return () => {
+      if (animId !== null) cancelAnimationFrame(animId);
+      unsub();
+      document.removeEventListener('visibilitychange', wake);
+    };
   }, []);
 
   return (
