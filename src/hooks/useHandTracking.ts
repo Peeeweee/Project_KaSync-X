@@ -12,6 +12,7 @@ import { OneEuroHandFilter } from '../tracking/oneEuroFilter';
 import { computeGestures } from '../tracking/gestureRecognizer';
 import { HandGestureMemory, handRecoveryMs } from '../tracking/handRecovery';
 import { measureFingerCurls } from '../tracking/fingerArticulation';
+import { estimateHandPressPose } from '../tracking/handPressPose';
 import { InferenceCadence } from '../tracking/inferenceCadence';
 import { TrackingMetrics, EMPTY_TRACKING_METRICS } from '../tracking/trackingMetrics';
 import { HandRoleTracker } from '../tracking/handRoleTracker';
@@ -128,7 +129,18 @@ export function useHandTracking(videoRef: RefObject<HTMLVideoElement | null>, de
       rawGestures.push(rawGesture);
       gestures.isPointPressed = session.point.update({ ...rawGesture, isPinching: gestures.isPinching });
       const fingerCurls = measureFingerCurls(rawLandmarks[index], rawGesture.imageYScale, detections[index].worldLandmarks);
-      const press = session.press.update({ ...rawGesture, isPinching: gestures.isPinching, fingerCurls });
+      const articulationMode = settings.articulationMode ?? 'finger';
+      const depthPose = articulationMode === 'depth'
+        ? estimateHandPressPose(rawLandmarks[index], detections[index].worldLandmarks, video.videoWidth || 1280, video.videoHeight || 720)
+        : null;
+      const press = session.press.update({
+        ...rawGesture,
+        isPinching: gestures.isPinching,
+        fingerCurls,
+        depthPose,
+        articulationMode,
+        timestampMs: gestureStartedAt,
+      });
       gestures.isTriggerActive = press.isKeyDown || gestures.isPointPressed;
       gestures.triggerVelocity = gestures.isPointPressed ? rawGesture.pointVelocity : gestures.pinchStrength;
       return { landmarks: handLandmarks, handedness, ...gestures, ...press, fingerCurls,

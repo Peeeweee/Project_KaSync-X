@@ -88,4 +88,43 @@ describe('closed-pinch cut and resume', () => {
     expect(tracker.update({...rest,isPinching:false}).isKeyDown).toBe(false);
     expect(tracker.update(rest)).toMatchObject({isKeyDown:true,pressId:2});
   });
+  it('catches rapid small eighth-note finger flicks using angular velocity without false-triggering on jitter', () => {
+    const tracker = new PinchPressTracker();
+    // Initial pinch at rest 0.20
+    expect(tracker.update({ ...pinch([0.2, 0.2, 0.2]), timestampMs: 0 })).toMatchObject({ isKeyDown: true, pressId: 1 });
+    // Small slow jitter (+0.025 over 33ms) must stay held
+    expect(tracker.update({ ...pinch([0.225, 0.2, 0.2]), timestampMs: 33 })).toMatchObject({ isKeyDown: true, pressId: 1 });
+    // Fast short staccato flick (+0.085 over 30ms -> velocity ~2.83 > 1.6, below static 0.14)
+    expect(tracker.update({ ...pinch([0.285, 0.2, 0.2]), timestampMs: 63 })).toMatchObject({ isKeyDown: false, pressId: 1, articulationReason: 'finger-press' });
+    // Fast snap back up (-0.06 over 30ms -> velocity -2.0 <= -1.4, below static 0.085)
+    expect(tracker.update({ ...pinch([0.225, 0.2, 0.2]), timestampMs: 93 })).toMatchObject({ isKeyDown: true, pressId: 2, articulationReason: 'finger-lift' });
+  });
+  it('supports in/out camera depth cuts and pinch-only mode when selected', () => {
+    const depthTracker = new PinchPressTracker();
+    const pose = (depth: number) => ({
+      x: 0, y: 0, depth, palmSize: 1,
+      normal: [0, 0, 1] as [number, number, number],
+      forward: [0, -1, 0] as [number, number, number],
+      fitError: 0.02,
+    });
+    expect(depthTracker.update({ isPinching: true, pinchStrength: 0.8, articulationMode: 'depth', depthPose: pose(0.6) }))
+      .toMatchObject({ isKeyDown: true, pressId: 1 });
+    // Pull hand farther from camera -> cuts sound
+    for (let i = 0; i < 4; i++) {
+      depthTracker.update({ isPinching: true, pinchStrength: 0.8, articulationMode: 'depth', depthPose: pose(1.1) });
+    }
+    expect(depthTracker.update({ isPinching: true, pinchStrength: 0.8, articulationMode: 'depth', depthPose: pose(1.1) }))
+      .toMatchObject({ isKeyDown: false, pressId: 1 });
+    // Push hand closer -> re-strikes chord
+    for (let i = 0; i < 4; i++) {
+      depthTracker.update({ isPinching: true, pinchStrength: 0.8, articulationMode: 'depth', depthPose: pose(0.55) });
+    }
+    expect(depthTracker.update({ isPinching: true, pinchStrength: 0.8, articulationMode: 'depth', depthPose: pose(0.55) }))
+      .toMatchObject({ isKeyDown: true, pressId: 2 });
+
+    // Pinch-only mode ignores free-finger bends so long holds stay locked
+    const pinchOnly = new PinchPressTracker();
+    expect(pinchOnly.update({ ...pinch([0.2, 0.2, 0.2]), articulationMode: 'pinch' })).toMatchObject({ isKeyDown: true, pressId: 1 });
+    expect(pinchOnly.update({ ...pinch([0.8, 0.8, 0.8]), articulationMode: 'pinch' })).toMatchObject({ isKeyDown: true, pressId: 1 });
+  });
 });

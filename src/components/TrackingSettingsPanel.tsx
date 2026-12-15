@@ -253,6 +253,20 @@ function TrackingSettingsContent() {
         <BackendBenchmarkPanel />
         <TrackingCapturePanel />
         <label className="block text-[10px] uppercase tracking-[0.16em] text-white/70">
+          <span className="mb-1.5 block">Articulation & staccato</span>
+          <WakandanSelect
+            aria-label="Articulation style"
+            value={settings.articulationMode ?? 'finger'}
+            onChange={(event) => settings.setPreference('articulationMode', event.target.value as 'finger' | 'depth' | 'pinch')}
+            className="w-full text-[10px]"
+          >
+            <option value="finger" className="bg-[#070912] normal-case">Finger flick · fast staccato & holds</option>
+            <option value="depth" className="bg-[#070912] normal-case">In / out depth · move closer or farther</option>
+            <option value="pinch" className="bg-[#070912] normal-case">Pinch only · open/close thumb & index</option>
+          </WakandanSelect>
+        </label>
+
+        <label className="block text-[10px] uppercase tracking-[0.16em] text-white/70">
           <span className="mb-1.5 block">Tracking quality</span>
           <WakandanSelect
             aria-label="Tracking quality"

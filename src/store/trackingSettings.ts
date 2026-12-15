@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { EMPTY_TRACKING_METRICS, type TrackingMetricsSnapshot } from '../tracking/trackingMetrics';
 import type { TrackingBackend } from '../tracking/workerProtocol';
+import type { ArticulationMode } from '../tracking/pinchPressTracker';
 import { DEFAULT_PINCH_ATTACK, DEFAULT_PINCH_RELEASE, PINCH_METRIC_VERSION, loadPinchThresholds, normalizePinchThresholds } from '../tracking/pinchSettings';
 
 export type TrackingQuality = 'auto' | 'audio' | 'performance' | 'balanced' | 'quality';
@@ -8,6 +9,7 @@ export type TrackingQuality = 'auto' | 'audio' | 'performance' | 'balanced' | 'q
 export interface TrackingPreferences {
   cameraProfile?: 'standard' | 'compact';
   trackingEngine: 'compatible' | 'resized' | 'worker';
+  articulationMode?: ArticulationMode;
   quality: TrackingQuality;
   smoothingAlpha: number;
   pinchThreshold: number;
@@ -41,6 +43,7 @@ const STORAGE_KEY = 'kasync-tracking-v1';
 export const DEFAULT_TRACKING_PREFERENCES: TrackingPreferences = {
   cameraProfile: 'standard',
   trackingEngine: 'compatible',
+  articulationMode: 'finger',
   quality: 'auto',
   smoothingAlpha: 0.72,
   pinchThreshold: DEFAULT_PINCH_ATTACK,
@@ -73,6 +76,7 @@ function selectPreferences(state: TrackingSettingsState): TrackingPreferences {
   return {
     cameraProfile: state.cameraProfile ?? 'standard',
     trackingEngine: state.trackingEngine,
+    articulationMode: state.articulationMode ?? 'finger',
     quality: state.quality,
     smoothingAlpha: state.smoothingAlpha,
     pinchThreshold: state.pinchThreshold,

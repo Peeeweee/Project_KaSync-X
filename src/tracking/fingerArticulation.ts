@@ -36,34 +36,58 @@ export function measureFingerCurls(image: Landmark[], aspect = 1, world?: Landma
 
 // Require a deliberate initial bend; subsequent down/up strokes share the same
 // travel so returning to a just-released position always plays again.
+// Fast intentional flicks (high angular velocity) can trigger on shorter travel
+// so rapid eighth-note / staccato passages register cleanly.
 const PRESS_TRAVEL = .14;
 const LIFT_TRAVEL = .085;
+const FAST_PRESS_TRAVEL = .075;
+const FAST_LIFT_TRAVEL = .055;
+const FAST_PRESS_VELOCITY = 1.6; // curl units / sec
+const FAST_LIFT_VELOCITY = 1.4;  // curl units / sec
 
 /** Follow each finger's stroke so a lift can rearm at a naturally bent rest pose. */
 export class FingerArticulationTracker {
   private rest: FingerCurls = [null,null,null];
   private peak: FingerCurls = [null,null,null];
   private previousHeld: FingerCurls = [null,null,null];
+  private lastCurl: FingerCurls = [null,null,null];
+  private lastTimestampMs: number | null = null;
   private down = [false,false,false];
   private rearmed = [false,false,false];
   reset(curls?: FingerCurls) {
     this.rest = curls ? [...curls] : [null,null,null];
     this.peak = [null,null,null];
     this.previousHeld = [null,null,null];
+    this.lastCurl = curls ? [...curls] : [null,null,null];
+    this.lastTimestampMs = null;
     this.down = [false,false,false];
     this.rearmed = [false,false,false];
   }
-  update(curls: FingerCurls) {
+  update(curls: FingerCurls, timestampMs?: number) {
+    let dtSec: number | null = null;
+    if (timestampMs !== undefined && this.lastTimestampMs !== null) {
+      const rawDt = (timestampMs - this.lastTimestampMs) / 1000;
+      if (Number.isFinite(rawDt) && rawDt > 0) {
+        dtSec = Math.max(1 / 240, Math.min(0.2, rawDt));
+      }
+    }
+    if (timestampMs !== undefined) this.lastTimestampMs = timestampMs;
+
     let strikes = 0, lifts = 0;
     for (let i=0;i<3;i++) {
       const curl = curls[i];
       if (curl === null || !Number.isFinite(curl)) {
         this.previousHeld[i] = null;
+        this.lastCurl[i] = null;
         if (!this.down[i]) {
           this.rest[i] = null;
         }
         continue;
       }
+      const prevCurl = this.lastCurl[i];
+      const velocity = dtSec !== null && prevCurl !== null ? (curl - prevCurl) / dtSec : 0;
+      this.lastCurl[i] = curl;
+
       const rest = this.rest[i];
       if (rest === null) { this.rest[i] = curl; continue; }
       if (this.down[i]) {
@@ -74,7 +98,8 @@ export class FingerArticulationTracker {
         const peak = Math.max(this.peak[i] ?? curl,confirmed);
         this.previousHeld[i] = curl;
         this.peak[i] = peak;
-        if (peak-curl >= LIFT_TRAVEL) {
+        const fastLift = dtSec !== null && velocity <= -FAST_LIFT_VELOCITY && peak - curl >= FAST_LIFT_TRAVEL;
+        if (peak-curl >= LIFT_TRAVEL || fastLift) {
           this.down[i] = false;
           // The next press starts from this lift, not an old, fully straight pose.
           this.rest[i] = curl;
@@ -86,7 +111,8 @@ export class FingerArticulationTracker {
       } else {
         this.rest[i] = Math.min(rest,curl);
         const travel = this.rearmed[i] ? LIFT_TRAVEL : PRESS_TRAVEL;
-        if (curl-this.rest[i]! >= travel) {
+        const fastPress = dtSec !== null && velocity >= FAST_PRESS_VELOCITY && curl - this.rest[i]! >= FAST_PRESS_TRAVEL;
+        if (curl-this.rest[i]! >= travel || fastPress) {
           this.down[i] = true;
           this.peak[i] = curl;
           this.previousHeld[i] = curl;
