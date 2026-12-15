@@ -15,6 +15,8 @@ import { ToastContainer } from './components/ToastContainer';
 import { SessionPanel } from './components/SessionPanel';
 import { CenterReadout } from './components/CenterReadout';
 import { VolumeRing } from './components/VolumeRing';
+import { ThemeSwitcher } from './components/ThemeSwitcher';
+import { HUD_THEMES, useThemeStore } from './store/themeStore';
 import { looperService } from './looper/recorder';
 import { useMusicStore, INSTRUMENT_ORDER } from './store/musicState';
 import { useSongStore } from './store/songStore';
@@ -43,6 +45,8 @@ function App() {
   const songPanelOpen = useSongStore(state => state.isSongPanelOpen);
   const midiPanelOpen = useMidiStore(state => state.isPanelOpen);
   const arrangementOpen = useArrangementStore(state => state.isOpen);
+  const activeThemeId = useThemeStore(state => state.theme);
+  const activeTheme = HUD_THEMES.find(t => t.id === activeThemeId) ?? HUD_THEMES[0];
 
   // ── Hand-gesture instrument switching ──
   useInstrumentGesture();
@@ -253,7 +257,7 @@ function App() {
           <div className="flex items-center gap-2 mt-1">
             <div className="h-[1px] w-6 bg-[var(--color-primary)] opacity-60"></div>
             <p className="text-[7px] tracking-[0.4em] text-[var(--color-primary-glow)] font-bold uppercase opacity-80">
-              Vibranium Audio Matrix
+              {activeTheme.subtitle}
             </p>
           </div>
         </div>
@@ -262,6 +266,7 @@ function App() {
       <TutorialOverlay />
       {midiPanelOpen && <Suspense fallback={<PanelLoading />}><MidiPanel /></Suspense>}
       <ToastContainer />
+      <ThemeSwitcher />
       <SessionPanel />
       {arrangementOpen && <Suspense fallback={<PanelLoading />}><ArrangementPanel /></Suspense>}
       <div className="sr-only" aria-live="polite">

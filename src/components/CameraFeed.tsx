@@ -45,12 +45,17 @@ export function CameraFeed() {
       )}
       <video
         ref={videoRef}
-        className="w-full h-full object-cover brightness-[0.65] hue-rotate-[220deg] saturate-[1.2]"
-        style={{ transform: mirrorCamera ? 'scaleX(-1)' : undefined }}
+        className="w-full h-full object-cover"
+        style={{
+          filter: 'var(--camera-filter, brightness(0.62) hue-rotate(220deg) saturate(1.15))',
+          transform: mirrorCamera ? 'scaleX(-1)' : undefined,
+        }}
         playsInline
         muted
         onLoadedData={refreshDevices}
       />
+      {/* Jarvis / Wakanda cockpit vignette for razor-sharp holographic HUD contrast */}
+      <div className="kasync-hud-vignette pointer-events-none absolute inset-0 z-[1]" aria-hidden="true" />
 
       {isPanelOpen && <Suspense fallback={<div role="status" className="absolute bottom-16 left-4 z-50 bg-black/90 p-4 text-white">Opening tracking controls…</div>}><TrackingSettingsPanel /></Suspense>}
 

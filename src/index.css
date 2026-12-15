@@ -1148,3 +1148,253 @@ textarea:focus-visible,
 @media (min-width: 760px) and (max-height: 550px) and (orientation: landscape), (min-width: 760px) and (max-width: 900px) and (max-height: 650px) and (orientation: landscape) {
   .kasync-camera-error { top: 4px; left: auto; right: 5.5rem; translate: none; max-width: 13rem; width: 13rem; padding: 4px 6px; font-size: 8px; line-height: 1.2; }
 }
+
+
+/* ───────────────────────────────────────────────────────────────────────────
+   HUD Multi-Theme System & Unified Wakanda / J.A.R.V.I.S. Cockpit Polish
+   ─────────────────────────────────────────────────────────────────────────── */
+:root {
+  --camera-filter: brightness(0.62) hue-rotate(220deg) saturate(1.15);
+  --hud-glow: rgba(0, 240, 255, 0.22);
+  --hud-glass: rgba(8, 12, 22, 0.82);
+  --hud-glass-raised: rgba(15, 22, 38, 0.9);
+  --hud-hairline: color-mix(in srgb, var(--color-secondary) 24%, var(--ui-border));
+}
+
+:root[data-theme="jarvis"] {
+  --color-bg: #030712;
+  --color-bg-elevated: #081224;
+  --color-primary: #00E5FF;
+  --color-primary-glow: #5EEBFF;
+  --color-secondary: #FFB703;
+  --color-highlight: #FB8500;
+  --color-metal: #1C2B42;
+  --color-metal-light: #7CA4C7;
+  --ui-surface: rgba(6, 14, 28, 0.88);
+  --ui-surface-raised: rgba(12, 25, 48, 0.94);
+  --ui-border: #1E3A5F;
+  --camera-filter: brightness(0.58) contrast(1.08) hue-rotate(175deg) saturate(1.1);
+  --hud-glow: rgba(0, 229, 255, 0.28);
+}
+
+:root[data-theme="cyberpunk"] {
+  --color-bg: #07030F;
+  --color-bg-elevated: #120822;
+  --color-primary: #FF2A85;
+  --color-primary-glow: #FF6EB0;
+  --color-secondary: #00F5D4;
+  --color-highlight: #FEE440;
+  --color-metal: #2C1D3F;
+  --color-metal-light: #9E7EB8;
+  --ui-surface: rgba(15, 7, 28, 0.88);
+  --ui-surface-raised: rgba(26, 12, 46, 0.94);
+  --ui-border: #412361;
+  --camera-filter: brightness(0.58) contrast(1.12) hue-rotate(265deg) saturate(1.25);
+  --hud-glow: rgba(255, 42, 133, 0.28);
+}
+
+:root[data-theme="emerald"] {
+  --color-bg: #020A08;
+  --color-bg-elevated: #061713;
+  --color-primary: #00FF9C;
+  --color-primary-glow: #6BFFCA;
+  --color-secondary: #38BDF8;
+  --color-highlight: #A3E635;
+  --color-metal: #17302A;
+  --color-metal-light: #6AA898;
+  --ui-surface: rgba(4, 18, 15, 0.88);
+  --ui-surface-raised: rgba(9, 30, 25, 0.94);
+  --ui-border: #1D4A3F;
+  --camera-filter: brightness(0.58) contrast(1.06) hue-rotate(120deg) saturate(1.1);
+  --hud-glow: rgba(0, 255, 156, 0.24);
+}
+
+:root[data-theme="crimson"] {
+  --color-bg: #0A0305;
+  --color-bg-elevated: #17080C;
+  --color-primary: #FF3B5C;
+  --color-primary-glow: #FF758F;
+  --color-secondary: #FF9E00;
+  --color-highlight: #FFD166;
+  --color-metal: #361C24;
+  --color-metal-light: #B07C88;
+  --ui-surface: rgba(20, 7, 11, 0.88);
+  --ui-surface-raised: rgba(34, 12, 18, 0.94);
+  --ui-border: #522330;
+  --camera-filter: brightness(0.58) contrast(1.1) hue-rotate(320deg) saturate(1.15);
+  --hud-glow: rgba(255, 59, 92, 0.26);
+}
+
+/* Cockpit radial vignette so holographic circles stand out cleanly over any room lighting */
+.kasync-hud-vignette {
+  background:
+    radial-gradient(circle at 50% 48%, transparent 32%, rgba(2, 4, 10, 0.62) 82%, rgba(2, 4, 10, 0.86) 100%),
+    linear-gradient(to bottom, rgba(2, 4, 10, 0.55) 0%, transparent 18%, transparent 80%, rgba(2, 4, 10, 0.72) 100%);
+}
+
+/* Jarvis orbiting concentric telemetry arcs */
+@keyframes kasync-orbit-cw {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes kasync-orbit-ccw {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+.kasync-jarvis-orbit {
+  animation: kasync-orbit-cw 55s linear infinite;
+}
+
+.kasync-jarvis-orbit--reverse {
+  animation: kasync-orbit-ccw 80s linear infinite;
+}
+
+.low-perf-mode .kasync-jarvis-orbit,
+.low-perf-mode .kasync-jarvis-orbit--reverse {
+  animation: none !important;
+}
+
+/* Unified HUD glassmorphism across all cockpit panels */
+:is(
+  .kasync-rail-heading,
+  .kasync-mixer-track,
+  .kasync-instrument-card,
+  .kasync-performance-strip,
+  .kasync-primary-controls,
+  .kasync-control-panel,
+  .kasync-song-console,
+  .kasync-song-sections,
+  .kasync-song-navigation,
+  .kasync-session-panel,
+  .kasync-tracking-panel,
+  .kasync-theme-trigger,
+  .kasync-theme-menu
+) {
+  background: var(--ui-surface);
+  border: 1px solid var(--hud-hairline);
+  backdrop-filter: blur(12px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.low-perf-mode :is(
+  .kasync-rail-heading,
+  .kasync-mixer-track,
+  .kasync-instrument-card,
+  .kasync-performance-strip,
+  .kasync-primary-controls,
+  .kasync-control-panel,
+  .kasync-theme-trigger,
+  .kasync-theme-menu
+) {
+  backdrop-filter: none;
+}
+
+/* Theme-aware accents (replaces hardcoded hex inconsistencies) */
+.kasync-primary-controls {
+  border-color: color-mix(in srgb, var(--color-secondary) 38%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 8px 28px rgba(0, 0, 0, 0.55),
+    0 0 22px var(--hud-glow);
+}
+
+.kasync-selection-instrument,
+.kasync-panel-buttons button span {
+  color: var(--color-primary-glow);
+}
+
+.kasync-panel-buttons button[aria-expanded="true"],
+.kasync-effect-options button[aria-pressed="true"] {
+  color: var(--color-secondary);
+  background: color-mix(in srgb, var(--color-secondary) 14%, transparent);
+  border-color: color-mix(in srgb, var(--color-secondary) 55%, transparent);
+}
+
+.kasync-core-link {
+  color: var(--color-secondary);
+}
+
+.kasync-song-edit {
+  color: var(--color-secondary);
+  background: color-mix(in srgb, var(--color-secondary) 10%, transparent);
+  border-color: color-mix(in srgb, var(--color-secondary) 38%, transparent);
+}
+
+.kasync-song-edit:hover {
+  background: color-mix(in srgb, var(--color-secondary) 18%, transparent);
+  border-color: var(--color-secondary);
+}
+
+.kasync-tracking-panel {
+  border-color: color-mix(in srgb, var(--color-secondary) 42%, transparent);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65), 0 0 24px var(--hud-glow);
+}
+
+/* Sleeker bottom-left camera dock matching the cockpit glass style */
+.kasync-camera-controls {
+  padding: 5px 8px;
+  border-radius: 10px;
+  background: var(--ui-surface);
+  border: 1px solid var(--hud-hairline);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+/* Keep the Open Palm helper captions subtle when idle so the circles breathe cleanly */
+.kasync-ring-caption {
+  opacity: 0.72;
+  border: 1px solid var(--hud-hairline);
+  backdrop-filter: blur(8px);
+  transition: opacity 180ms ease, border-color 180ms ease;
+}
+
+.kasync-ring-caption:hover,
+.kasync-ring-caption[data-active="true"] {
+  opacity: 1;
+  border-color: color-mix(in srgb, var(--color-secondary) 55%, transparent);
+}
+
+/* Top HUD Theme Switcher (sits cleanly beside the Project pill) */
+.kasync-theme-switcher {
+  right: calc(var(--kasync-edge, 1.5rem) + 22.5rem);
+}
+
+.kasync-theme-trigger {
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.kasync-theme-trigger:hover {
+  border-color: var(--color-secondary);
+  box-shadow: 0 0 16px var(--hud-glow);
+}
+
+.kasync-theme-menu {
+  border-radius: 12px;
+}
+
+.kasync-theme-option {
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.kasync-theme-option:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.kasync-theme-option--active {
+  background: color-mix(in srgb, var(--color-primary) 18%, transparent);
+  border-color: color-mix(in srgb, var(--color-secondary) 45%, transparent);
+}
+
+@media (max-width: 1100px) {
+  .kasync-theme-switcher {
+    top: 0.75rem !important;
+    right: 6.25rem !important;
+  }
+}

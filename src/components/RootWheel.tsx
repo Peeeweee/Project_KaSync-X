@@ -203,12 +203,12 @@ export function RootWheel() {
       style={{ transform: 'translate(-50%, -50%)' }}
     >
       <svg ref={svgRef} width="100%" height="100%" viewBox={`0 0 ${SIZE} ${SIZE}`} className="kasync-wheel-svg">
-        {/* Holographic Concentric Rings */}
-        <g style={{ transformOrigin: 'center' }} className="opacity-30">
-          <circle cx={CENTER} cy={CENTER} r={(mode === 'Chord' ? BASS_RADIUS : ROOT_RADIUS) + 12} fill="none" stroke="var(--color-primary)" strokeWidth="1" />
+        {/* Holographic Concentric Jarvis Rings */}
+        <g style={{ transformOrigin: 'center' }} className="kasync-jarvis-orbit opacity-40">
+          <circle cx={CENTER} cy={CENTER} r={(mode === 'Chord' ? BASS_RADIUS : ROOT_RADIUS) + 12} fill="none" stroke="var(--color-primary-glow)" strokeWidth="1.2" strokeDasharray="24 10 4 10" />
         </g>
-        <g style={{ transformOrigin: 'center' }} className="opacity-25">
-          <circle cx={CENTER} cy={CENTER} r={(mode === 'Chord' ? BASS_RADIUS : ROOT_RADIUS) + 20} fill="none" stroke="var(--color-secondary)" strokeWidth="0.5" />
+        <g style={{ transformOrigin: 'center' }} className="kasync-jarvis-orbit--reverse opacity-30">
+          <circle cx={CENTER} cy={CENTER} r={(mode === 'Chord' ? BASS_RADIUS : ROOT_RADIUS) + 20} fill="none" stroke="var(--color-secondary)" strokeWidth="0.75" strokeDasharray="6 14" />
         </g>
         <circle cx={CENTER} cy={CENTER} r={mode === 'Chord' ? BASS_RADIUS : ROOT_RADIUS} fill="rgba(3,3,5,0.6)" stroke="var(--color-metal)" strokeWidth="1" />
         
