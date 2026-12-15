@@ -14,6 +14,7 @@
   --font-display: 'Rajdhani', sans-serif;
   --font-mono: 'Space Mono', monospace;
   --font-ui: 'Outfit', sans-serif;
+  --font-sans: 'Outfit', sans-serif;
 }
 
 :root {
@@ -29,6 +30,7 @@
   --font-display: 'Rajdhani', sans-serif;
   --font-mono: 'Space Mono', monospace;
   --font-ui: 'Outfit', sans-serif;
+  --font-sans: 'Outfit', sans-serif;
   --color-metal-dark: #283246;
   --ui-surface: #0b101bf5;
   --ui-surface-raised: #111a28;
@@ -61,6 +63,10 @@ input,
 select,
 textarea {
   font: inherit;
+}
+
+svg text {
+  font-family: var(--font-display);
 }
 
 button:focus-visible,

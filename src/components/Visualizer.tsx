@@ -252,7 +252,7 @@ export function Visualizer() {
       }
 
       // ── Octave labels (holographic) ──
-      ctx.font = 'bold 6px monospace';
+      ctx.font = 'bold 6px "Space Mono", monospace';
       ctx.textAlign = 'left';
       OCTAVES.forEach((oct, oi) => {
         ctx.fillStyle = 'rgba(0,240,255,0.35)';
@@ -306,12 +306,12 @@ export function Visualizer() {
             borderLeft: '4px solid transparent', borderRight: '4px solid transparent',
             borderBottom: '6px solid rgba(0,240,255,0.6)' }} />
           <span style={{ fontSize: 8, fontWeight: 700, letterSpacing: '0.4em',
-            color: 'rgba(0,240,255,0.7)', textTransform: 'uppercase', fontFamily: 'monospace' }}>
+            color: 'rgba(0,240,255,0.7)', textTransform: 'uppercase', fontFamily: 'var(--font-mono)' }}>
             Telemetry
           </span>
         </div>
         <div className="flex items-center gap-1.5">
-          <span style={{ fontSize: 7, color: 'rgba(0,240,255,0.3)', letterSpacing: '0.2em', fontFamily: 'monospace' }}>LIVE</span>
+          <span style={{ fontSize: 7, color: 'rgba(0,240,255,0.3)', letterSpacing: '0.2em', fontFamily: 'var(--font-mono)' }}>LIVE</span>
           <div ref={dotRef} style={{ width: 6, height: 6, borderRadius: '50%',
             background: '#1e2535', transition: 'background 0.1s, box-shadow 0.1s' }} />
         </div>

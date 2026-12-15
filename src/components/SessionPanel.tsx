@@ -145,7 +145,7 @@ export function SessionPanel() {
               <dt className="font-mono text-white/75">R</dt><dd>Record / cancel count-in</dd>
               <dt className="font-mono text-white/75">M</dt><dd>Toggle metronome</dd>
               <dt className="font-mono text-white/75">Ctrl Z / Y</dt><dd>Undo / redo armed track</dd>
-              <dt className="font-mono text-white/75">1–4</dt><dd>Select instrument</dd>
+              <dt className="font-mono text-white/75">1–7</dt><dd>Select instrument</dd>
             </dl>
           </div>
         </section>
