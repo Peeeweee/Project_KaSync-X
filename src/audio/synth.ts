@@ -85,10 +85,10 @@ export class InstrumentService {
         });
         break;
       case 'Pad':
-        // Lush pad — slow attack, long release
+        // Lush pad — responsive attack, smooth release
         synth = new Tone.PolySynth(Tone.Synth, {
           oscillator: { type: 'amsine4', harmonicity: 2 },
-          envelope: { attack: 0.12, decay: 0.25, sustain: 0.82, release: 0.55 },
+          envelope: { attack: 0.045, decay: 0.25, sustain: 0.82, release: 0.55 },
         });
         break;
       case 'Subtractive':
@@ -100,7 +100,7 @@ export class InstrumentService {
         });
         break;
     }
-    synth.maxPolyphony = 32;
+    synth.maxPolyphony = 16;
     synth.volume.value = -8; // Loud, clear, punchy volume with headroom for chords
     return synth;
   }
@@ -200,17 +200,23 @@ export class InstrumentService {
       return;
     }
 
-    if (this.currentEffectsState) {
-      this.setEffects(this.currentEffectsState);
-    }
-
     const eventTime = Tone.immediate();
     // Tone's ramp holds the in-flight value before retargeting. Cancelling first
     // would erase that ramp and can snap a fast cut/resume back to its start.
     this.outputGate.gain.rampTo(1, 0.006, eventTime);
     const notesToRelease = this.currentNotes.filter(note => !notes.includes(note));
     const notesToAttack = notes.filter(note => !this.currentNotes.includes(note));
-    if (notesToRelease.length > 0) this.synth.triggerRelease(notesToRelease, eventTime);
+    const isChordTransfer = notesToRelease.length > 0 && notesToAttack.length > 0 && !this.sustainEnabled;
+    if (notesToRelease.length > 0) {
+      if (isChordTransfer) {
+        // Free outgoing chord voices quickly so rapid chord transfers do not pile up polyphony.
+        this.synth.set({ envelope: { release: Math.min(this.voiceRelease, 0.06) } });
+      }
+      this.synth.triggerRelease(notesToRelease, eventTime);
+      if (isChordTransfer) {
+        this.synth.set({ envelope: { release: this.voiceRelease } });
+      }
+    }
 
     this.currentNotes = [...notes];
     this.isPlaying    = true;

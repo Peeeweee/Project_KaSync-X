@@ -197,7 +197,7 @@ export function useHandTracking(videoRef: RefObject<HTMLVideoElement | null>, de
       ...(deviceId ? { deviceId: { exact: deviceId } } : {}),
       width: { ideal: cameraProfile === 'compact' ? 640 : 1280 },
       height: { ideal: cameraProfile === 'compact' ? 480 : 720 },
-      frameRate: { ideal: cameraProfile === 'compact' ? 30 : 60, min: 30 },
+      frameRate: { ideal: 60, min: 30 },
     };
 
     const attachStream = async (nextStream: MediaStream) => {

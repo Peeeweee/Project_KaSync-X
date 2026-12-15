@@ -223,19 +223,26 @@ function TrackingSettingsContent() {
               <option value="worker">Worker · experimental</option>
             </WakandanSelect>
           </label>
-          <button type="button" className="w-full rounded border border-[var(--color-secondary)]/40 px-3 py-2 text-[10px] uppercase tracking-wide text-[var(--color-secondary)] hover:bg-white/5"
-            onClick={() => {
-              cancelBackendBenchmark();
-              settings.setPreference('trackingEngine', 'compatible');
-              settings.restartTracking();
-            }}>Restore live tracking</button>
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" className="w-full rounded border border-[var(--color-primary)]/50 px-3 py-2 text-[10px] uppercase tracking-wide text-[var(--color-primary-glow)] hover:bg-white/5"
+              onClick={() => {
+                cancelBackendBenchmark();
+                settings.setPreferences({ cameraProfile: 'compact', quality: 'audio', smoothingAlpha: 0.82 });
+              }}>Low-latency preset</button>
+            <button type="button" className="w-full rounded border border-[var(--color-secondary)]/40 px-3 py-2 text-[10px] uppercase tracking-wide text-[var(--color-secondary)] hover:bg-white/5"
+              onClick={() => {
+                cancelBackendBenchmark();
+                settings.setPreference('trackingEngine', 'compatible');
+                settings.restartTracking();
+              }}>Restore live tracking</button>
+          </div>
           <p className="text-[9px] leading-relaxed text-white/50">Compatible camera uses the original direct-video input. Resized camera tests smaller input on the main thread. Auto adjusts input size only on resized/worker paths. Use Restore if hands stop responding.</p>
           <label className="block text-[10px] text-white/70">Camera capture
             <WakandanSelect aria-label="Camera capture profile" value={settings.cameraProfile ?? 'standard'} onChange={event => {
               cancelBackendBenchmark(); settings.setPreference('cameraProfile', event.target.value as 'standard' | 'compact');
             }} className="mt-2 w-full bg-black">
               <option value="standard">Standard · prefer 1280 × 720 / 60 FPS</option>
-              <option value="compact">Compact experiment · prefer 640 × 480 / 30 FPS</option>
+              <option value="compact">Compact · prefer 640 × 480 / 60 FPS</option>
             </WakandanSelect>
           </label>
           <p className="font-mono text-[9px] text-white/60">Camera: {performance.cameraWidth ?? '?'} × {performance.cameraHeight ?? '?'} · {performance.cameraFps?.toFixed(1) ?? '?'} FPS negotiated</p>

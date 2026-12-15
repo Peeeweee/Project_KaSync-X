@@ -121,6 +121,18 @@ describe('live instrument choke', () => {
     expect(synth.triggerAttack).toHaveBeenCalledTimes(2);
     instrument.dispose();
   });
+  it('uses a fast release crossfade on chord transfer to prevent voice pileup', () => {
+    const instrument = new InstrumentService();
+    try {
+      const synth = nodes.find(n => n.kind === 'PolySynth')!;
+      instrument.triggerChord(['C4', 'E4', 'G4'], 0.8);
+      instrument.triggerChord(['D4', 'F4', 'A4'], 0.8);
+      expect(synth.set).toHaveBeenNthCalledWith(1, { envelope: { release: 0.06 } });
+      expect(synth.triggerRelease).toHaveBeenCalledWith(['C4', 'E4', 'G4'], 10);
+      expect(synth.set).toHaveBeenNthCalledWith(2, { envelope: { release: 0.22 } });
+      expect(synth.triggerAttack).toHaveBeenLastCalledWith(['D4', 'F4', 'A4'], 10, expect.any(Number));
+    } finally { instrument.dispose(); }
+  });
 });
 
 it('does not restart unchanged playback FX and starts track volume ramps immediately', () => {
