@@ -1,6 +1,15 @@
 import { create } from 'zustand';
 
-export type HudThemeId = 'wakanda' | 'jarvis' | 'cyberpunk' | 'emerald' | 'crimson';
+export type HudThemeId =
+  | 'wakanda'
+  | 'jarvis'
+  | 'cyberpunk'
+  | 'emerald'
+  | 'crimson'
+  | 'sanctum'
+  | 'arctic'
+  | 'ultraviolet'
+  | 'obsidian';
 
 export interface HudThemeMeta {
   id: HudThemeId;
@@ -45,6 +54,34 @@ export const HUD_THEMES: HudThemeMeta[] = [
     subtitle: 'Arc Reactor Overdrive',
     swatchPrimary: '#FF3B5C',
     swatchSecondary: '#FF9E00',
+  },
+  {
+    id: 'sanctum',
+    name: 'Sanctum',
+    subtitle: 'Mystic Mandala Matrix',
+    swatchPrimary: '#FF8C00',
+    swatchSecondary: '#FFD166',
+  },
+  {
+    id: 'arctic',
+    name: 'Arctic Cryo',
+    subtitle: 'Sub-Zero Telemetry',
+    swatchPrimary: '#38BDF8',
+    swatchSecondary: '#E0F2FE',
+  },
+  {
+    id: 'ultraviolet',
+    name: 'Ultraviolet',
+    subtitle: 'Concert Laser Stage',
+    swatchPrimary: '#7C3AED',
+    swatchSecondary: '#A3E635',
+  },
+  {
+    id: 'obsidian',
+    name: 'Royal Gold',
+    subtitle: 'Obsidian Sovereign HUD',
+    swatchPrimary: '#EAB308',
+    swatchSecondary: '#67E8F9',
   },
 ];
 

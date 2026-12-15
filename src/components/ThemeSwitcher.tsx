@@ -28,7 +28,7 @@ export function ThemeSwitcher() {
   }, [open]);
 
   return (
-    <div ref={wrapperRef} className="kasync-theme-switcher absolute top-6 z-[39] pointer-events-auto">
+    <div ref={wrapperRef} className="kasync-theme-switcher absolute top-6 z-[60] pointer-events-auto">
       <button
         type="button"
         onClick={() => setOpen(prev => !prev)}
@@ -52,7 +52,7 @@ export function ThemeSwitcher() {
         <div
           role="listbox"
           aria-label="HUD Themes"
-          className="kasync-theme-menu mt-2 w-52 p-1.5 flex flex-col gap-1"
+          className="kasync-theme-menu mt-2 w-52 max-h-[65vh] overflow-y-auto p-1.5 flex flex-col gap-1"
         >
           {HUD_THEMES.map(item => {
             const active = item.id === theme;

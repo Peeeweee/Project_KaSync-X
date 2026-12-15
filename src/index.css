@@ -1225,6 +1225,70 @@ textarea:focus-visible,
   --hud-glow: rgba(255, 59, 92, 0.26);
 }
 
+:root[data-theme="sanctum"] {
+  --color-bg: #0B0602;
+  --color-bg-elevated: #190E05;
+  --color-primary: #FF8C00;
+  --color-primary-glow: #FFB347;
+  --color-secondary: #FFD166;
+  --color-highlight: #FF5722;
+  --color-metal: #3A2512;
+  --color-metal-light: #C49A6C;
+  --ui-surface: rgba(22, 12, 4, 0.9);
+  --ui-surface-raised: rgba(38, 20, 7, 0.95);
+  --ui-border: #5E3A18;
+  --camera-filter: brightness(0.58) sepia(0.28) saturate(1.2);
+  --hud-glow: rgba(255, 140, 0, 0.26);
+}
+
+:root[data-theme="arctic"] {
+  --color-bg: #030912;
+  --color-bg-elevated: #081526;
+  --color-primary: #38BDF8;
+  --color-primary-glow: #7DD3FC;
+  --color-secondary: #E0F2FE;
+  --color-highlight: #60A5FA;
+  --color-metal: #1B314A;
+  --color-metal-light: #93B8D8;
+  --ui-surface: rgba(7, 18, 33, 0.9);
+  --ui-surface-raised: rgba(12, 30, 54, 0.95);
+  --ui-border: #274B73;
+  --camera-filter: brightness(0.6) contrast(1.06) hue-rotate(185deg) saturate(0.85);
+  --hud-glow: rgba(56, 189, 248, 0.26);
+}
+
+:root[data-theme="ultraviolet"] {
+  --color-bg: #05030E;
+  --color-bg-elevated: #0F0A24;
+  --color-primary: #7C3AED;
+  --color-primary-glow: #A78BFA;
+  --color-secondary: #A3E635;
+  --color-highlight: #22D3EE;
+  --color-metal: #231C42;
+  --color-metal-light: #9489C4;
+  --ui-surface: rgba(12, 8, 28, 0.9);
+  --ui-surface-raised: rgba(22, 14, 48, 0.95);
+  --ui-border: #3B2D6B;
+  --camera-filter: brightness(0.58) contrast(1.12) hue-rotate(245deg) saturate(1.22);
+  --hud-glow: rgba(163, 230, 53, 0.24);
+}
+
+:root[data-theme="obsidian"] {
+  --color-bg: #050507;
+  --color-bg-elevated: #101014;
+  --color-primary: #EAB308;
+  --color-primary-glow: #FDE047;
+  --color-secondary: #67E8F9;
+  --color-highlight: #F59E0B;
+  --color-metal: #27272A;
+  --color-metal-light: #A1A1AA;
+  --ui-surface: rgba(14, 14, 18, 0.92);
+  --ui-surface-raised: rgba(24, 24, 30, 0.96);
+  --ui-border: #3F3F46;
+  --camera-filter: brightness(0.56) contrast(1.08) saturate(0.75);
+  --hud-glow: rgba(234, 179, 8, 0.24);
+}
+
 /* Cockpit radial vignette (single lightweight gradient, zero per-frame blur) */
 .kasync-hud-vignette {
   background: radial-gradient(circle at 50% 48%, transparent 38%, rgba(2, 4, 10, 0.72) 100%);
