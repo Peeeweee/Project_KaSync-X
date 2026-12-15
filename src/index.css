@@ -1344,18 +1344,18 @@ textarea:focus-visible,
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
 }
 
-/* Hide the Open Palm helper captions when idle so they never overlap the circles or dock;
-   fade them in cleanly only when you actively show your palm or drag the ring. */
+/* Keep the Open Palm helper captions visible and cleanly ABOVE the wheels
+   so they never overlap the glowing rings OR the bottom transport dock. */
 .kasync-ring-caption {
-  top: min(calc(var(--kasync-stage-y) + var(--kasync-wheel-size) * 0.56 + 0.25rem), calc(100vh - 11.75rem));
+  top: max(4.5rem, calc(var(--kasync-stage-y) - var(--kasync-wheel-size) * 0.55 - 3rem));
   padding: 4px 10px;
   font-size: 9px;
   line-height: 1.25;
-  opacity: 0;
-  visibility: hidden;
+  opacity: 0.85;
+  visibility: visible;
   border: 1px solid var(--hud-hairline);
   backdrop-filter: blur(8px);
-  transition: opacity 180ms ease, visibility 180ms ease, border-color 180ms ease;
+  transition: opacity 180ms ease, border-color 180ms ease;
 }
 
 .kasync-ring-caption strong {
@@ -1363,23 +1363,44 @@ textarea:focus-visible,
 }
 
 .kasync-ring-caption[data-active="true"] {
-  opacity: 0.96;
-  visibility: visible;
-  border-color: color-mix(in srgb, var(--color-secondary) 55%, transparent);
+  opacity: 1;
+  border-color: color-mix(in srgb, var(--color-secondary) 60%, transparent);
 }
 
-/* Reclaim the space below the wheels so the Wakanda / Jarvis circles are bigger with zero overlap */
+/* Bigger Wakanda / Jarvis circles across Melody, Chord, and Song modes,
+   positioned slightly lower with clean clearance above the bottom dock. */
 @media (min-width: 901px) and (min-height: 651px) {
   .kasync-app {
-    --kasync-stage-y: 45%;
+    --kasync-stage-y: 48%;
     --kasync-wheel-size: min(
-      72vh,
-      43vw,
-      36rem,
+      62vh,
+      42vw,
+      35rem,
       calc((var(--kasync-available-space) - 0.5rem) / 1.1),
-      calc((100vh - 16.5rem) / 1.1)
+      calc((100vh - 17.5rem) / 1.1)
     );
   }
+
+  .kasync-app:has(.kasync-song-hud) {
+    --kasync-stage-y: 52%;
+    --kasync-wheel-size: min(
+      56vh,
+      42vw,
+      33rem,
+      calc((var(--kasync-available-space) - 0.5rem) / 1.1),
+      calc((100vh - 21rem) / 1.1)
+    );
+  }
+
+  .kasync-app:has(.kasync-song-hud) .kasync-ring-caption {
+    top: max(8.25rem, calc(var(--kasync-stage-y) - var(--kasync-wheel-size) * 0.55 - 2.85rem));
+  }
+}
+
+/* Apply the larger circle size consistently to Melody (solo) mode too */
+.kasync-performance-wheel--solo {
+  width: var(--kasync-wheel-size) !important;
+  height: var(--kasync-wheel-size) !important;
 }
 
 .kasync-volume-ring.is-active .volume-ring-level {
