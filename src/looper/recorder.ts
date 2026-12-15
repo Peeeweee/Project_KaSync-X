@@ -149,12 +149,19 @@ export class LooperService {
     const startedAt = performance.now();
     await Tone.start();
     if (Tone.context.state !== 'running') await Tone.context.resume();
-    // Gesture notes are immediate input; keep only a small scheduling buffer.
-    Tone.getContext().lookAhead = 0.015;
+    // Gesture notes are immediate input; keep the scheduling lookAhead tight for live concert play.
+    Tone.getContext().lookAhead = 0.01;
     Tone.Transport.bpm.value = useLooperStore.getState().bpm;
     this.ensureAudioGraph();
     this.attachLifecycleListeners();
     this.audioInitialized = true;
+    const rawContext = (Tone.context as { rawContext?: AudioContext } | undefined)?.rawContext;
+    const outputSec = (rawContext?.outputLatency ?? 0) + (rawContext?.baseLatency ?? 0);
+    if (Number.isFinite(outputSec) && outputSec > 0.09) {
+      toast.warning(
+        `High speaker delay detected (~${Math.round(outputSec * 1000)} ms, e.g. Bluetooth). Use wired speakers or a USB audio interface for live concerts.`,
+      );
+    }
     usePerformanceStore.setState({ audioInitMs: performance.now() - startedAt });
   }
 
