@@ -54,7 +54,7 @@ describe('KasyncChordSynthProcessor (AudioWorklet DSP)', () => {
     expect(registeredName).toBe('kasync-chord-synth');
 
     const chord = ['C3', 'G3', 'B3', 'D4', 'E4', 'A4'].map(name => ({ name, freq: noteToFrequency(name) }));
-    for (const instrument of ['Subtractive', 'FM', 'Electric Piano', 'Pad']) {
+    for (const instrument of ['Subtractive', 'FM', 'Electric Piano', 'Pad', 'Grand Piano', 'Strings', 'Pluck']) {
       send({ type: 'instrument', instrument });
       send({ type: 'attack', notes: chord, velocity: 0.85 });
 

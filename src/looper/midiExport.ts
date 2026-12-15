@@ -27,6 +27,9 @@ export function exportMIDI(tracks: Track[], bpm: number) {
       case 'FM': program = 80; break;          // Synth Square
       case 'Electric Piano': program = 4; break; // Electric Piano 1
       case 'Pad': program = 88; break;           // Pad 1 (new age)
+      case 'Grand Piano': program = 0; break;    // Acoustic Grand Piano
+      case 'Strings': program = 48; break;       // String Ensemble 1
+      case 'Pluck': program = 24; break;         // Acoustic Guitar (nylon)
     }
     midiTrack.instrument.number = program;
 

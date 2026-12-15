@@ -8,7 +8,15 @@ import { WakandanSelect } from './WakandanSelect';
 import { useMidiStore } from '../midi/midiManager';
 import { useArrangementStore } from '../store/arrangementState';
 
-const INSTRUMENTS: InstrumentType[] = ['Subtractive', 'FM', 'Electric Piano', 'Pad'];
+const INSTRUMENTS: InstrumentType[] = [
+  'Subtractive',
+  'FM',
+  'Electric Piano',
+  'Pad',
+  'Grand Piano',
+  'Strings',
+  'Pluck',
+];
 
 export function MixerPanel() {
   const { tracks, setTrackProperty, armTrack, clearTrackEvents, isGlobalRecording, bpm, loopBars, beatsPerBar } = useLooperStore(useShallow(s => ({

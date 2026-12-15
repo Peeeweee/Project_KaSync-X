@@ -140,8 +140,8 @@ function App() {
         }
       }
 
-      // Keys 1–4: direct instrument pick
-      const directMap: Record<string, number> = { '1': 0, '2': 1, '3': 2, '4': 3 };
+      // Keys 1–7: direct instrument pick
+      const directMap: Record<string, number> = { '1': 0, '2': 1, '3': 2, '4': 3, '5': 4, '6': 5, '7': 6 };
       if (e.key in directMap) {
         e.preventDefault();
         store.setMusicState({ currentInstrument: INSTRUMENT_ORDER[directMap[e.key]] });

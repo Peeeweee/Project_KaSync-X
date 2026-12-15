@@ -14,6 +14,9 @@ const INSTRUMENT_PRESETS = {
   FM: { attack: 0.008, decay: 0.3, sustain: 0.5, release: 0.28, kind: 1 },
   'Electric Piano': { attack: 0.005, decay: 0.8, sustain: 0.12, release: 0.35, kind: 2 },
   Pad: { attack: 0.045, decay: 0.25, sustain: 0.82, release: 0.55, kind: 3 },
+  'Grand Piano': { attack: 0.003, decay: 0.65, sustain: 0.18, release: 0.38, kind: 4 },
+  Strings: { attack: 0.07, decay: 0.2, sustain: 0.86, release: 0.48, kind: 5 },
+  Pluck: { attack: 0.002, decay: 0.22, sustain: 0.04, release: 0.16, kind: 6 },
 };
 
 function polyBlep(t, dt) {
@@ -227,7 +230,7 @@ class KasyncChordSynthProcessor extends AudioWorkletProcessor {
           v.modPhase += TWO_PI * dt * 3.5;
           if (v.phase >= TWO_PI) v.phase -= TWO_PI;
           if (v.modPhase >= TWO_PI) v.modPhase -= TWO_PI;
-        } else {
+        } else if (kind === 3) {
           // Pad: warm detuned dual-oscillator with gentle AM shimmer
           const oscA = Math.sin(v.phase);
           const oscB = Math.sin(v.detunePhase);
@@ -239,6 +242,42 @@ class KasyncChordSynthProcessor extends AudioWorkletProcessor {
           if (v.phase >= TWO_PI) v.phase -= TWO_PI;
           if (v.detunePhase >= TWO_PI) v.detunePhase -= TWO_PI;
           if (v.modPhase >= TWO_PI) v.modPhase -= TWO_PI;
+        } else if (kind === 4) {
+          // Grand Piano: acoustic harmonic series + bright velocity-sensitive hammer transient
+          const h1 = Math.sin(v.phase);
+          const h2 = Math.sin(v.phase * 2) * (0.42 * v.env);
+          const h3 = Math.sin(v.phase * 3) * (0.22 * v.env * v.env);
+          const h4 = Math.sin(v.phase * 4) * (0.1 * v.env * v.env);
+          const raw = (h1 + h2 + h3 + h4) * 0.68;
+          v.lpState += (0.22 + 0.5 * v.env) * (raw - v.lpState);
+          sample = v.lpState;
+          v.phase += TWO_PI * dt;
+          if (v.phase >= TWO_PI) v.phase -= TWO_PI;
+        } else if (kind === 5) {
+          // Strings: lush detuned 3-oscillator bowed ensemble through warm low-pass
+          let sawA = 2 * v.phase - 1;
+          sawA -= polyBlep(v.phase, dt);
+          let sawB = 2 * v.detunePhase - 1;
+          sawB -= polyBlep(v.detunePhase, dt * 1.006);
+          const sub = Math.sin(v.modPhase) * 0.35;
+          const ensemble = (sawA + sawB) * 0.38 + sub;
+          v.lpState += 0.16 * (ensemble - v.lpState);
+          sample = v.lpState;
+          v.phase += dt;
+          v.detunePhase += dt * 1.006;
+          v.modPhase += TWO_PI * dt * 0.995;
+          if (v.phase >= 1) v.phase -= 1;
+          if (v.detunePhase >= 1) v.detunePhase -= 1;
+          if (v.modPhase >= TWO_PI) v.modPhase -= TWO_PI;
+        } else {
+          // Pluck: punchy acoustic/harp pluck with snappy harmonic brightness for staccato
+          let saw = 2 * v.phase - 1;
+          saw -= polyBlep(v.phase, dt);
+          const body = Math.sin(v.phase * TWO_PI) * 0.55 + saw * (0.45 * v.env);
+          v.lpState += (0.15 + 0.65 * v.env) * (body - v.lpState);
+          sample = v.lpState;
+          v.phase += dt;
+          if (v.phase >= 1) v.phase -= 1;
         }
 
         const shaped = sample * v.env;

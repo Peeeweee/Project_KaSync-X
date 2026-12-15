@@ -10,6 +10,16 @@ import type { InstrumentType, EffectsState } from '../store/musicState';
 // Live voices use immediate attack/release, with a watchdog for lost release events.
 // A gate after the effects provides a click-free choke that stays closed until a new attack.
 
+const INSTRUMENT_RELEASE: Record<InstrumentType, number> = {
+  Subtractive: 0.22,
+  FM: 0.28,
+  'Electric Piano': 0.35,
+  Pad: 0.55,
+  'Grand Piano': 0.38,
+  Strings: 0.48,
+  Pluck: 0.16,
+};
+
 const FALLBACK_RELEASE_MS = 8000;
 
 export class InstrumentService {
@@ -71,7 +81,7 @@ export class InstrumentService {
       this.synth.dispose();
     }
 
-    this.voiceRelease = { Subtractive: 0.22, FM: 0.28, 'Electric Piano': 0.35, Pad: 0.55 }[type];
+    this.voiceRelease = INSTRUMENT_RELEASE[type];
     let synth: Tone.PolySynth;
 
     switch (type) {
@@ -94,6 +104,24 @@ export class InstrumentService {
         synth = new Tone.PolySynth(Tone.Synth, {
           oscillator: { type: 'amsine4', harmonicity: 2 },
           envelope: { attack: 0.045, decay: 0.25, sustain: 0.82, release: 0.55 },
+        });
+        break;
+      case 'Grand Piano':
+        synth = new Tone.PolySynth(Tone.Synth, {
+          oscillator: { type: 'triangle4' },
+          envelope: { attack: 0.003, decay: 0.65, sustain: 0.18, release: 0.38 },
+        });
+        break;
+      case 'Strings':
+        synth = new Tone.PolySynth(Tone.Synth, {
+          oscillator: { type: 'fatsawtooth', count: 2, spread: 18 },
+          envelope: { attack: 0.07, decay: 0.2, sustain: 0.86, release: 0.48 },
+        });
+        break;
+      case 'Pluck':
+        synth = new Tone.PolySynth(Tone.Synth, {
+          oscillator: { type: 'triangle' },
+          envelope: { attack: 0.002, decay: 0.22, sustain: 0.04, release: 0.16 },
         });
         break;
       case 'Subtractive':
@@ -203,7 +231,7 @@ export class InstrumentService {
   private switchInstrument(newInstrument: InstrumentType) {
     const startedAt = performance.now();
     if (this.workletSynth) {
-      this.voiceRelease = { Subtractive: 0.22, FM: 0.28, 'Electric Piano': 0.35, Pad: 0.55 }[newInstrument];
+      this.voiceRelease = INSTRUMENT_RELEASE[newInstrument];
       this.workletSynth.setInstrument(newInstrument);
       usePerformanceStore.setState({ instrumentSwitchMs: performance.now() - startedAt });
       return;

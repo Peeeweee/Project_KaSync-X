@@ -107,6 +107,25 @@ export class TrackAudioLayer {
           envelope: { attack: 0.6, decay: 0.2, sustain: 0.9, release: 1.2 },
         });
         break;
+      case 'Grand Piano':
+        synth = new Tone.PolySynth(Tone.Synth, {
+          oscillator: { type: 'triangle4' },
+          envelope: { attack: 0.004, decay: 0.65, sustain: 0.18, release: 0.4 },
+        });
+        break;
+      case 'Strings':
+        maxPolyphony = 6;
+        synth = new Tone.PolySynth(Tone.Synth, {
+          oscillator: { type: 'fatsawtooth', count: 2, spread: 18 },
+          envelope: { attack: 0.08, decay: 0.2, sustain: 0.86, release: 0.55 },
+        });
+        break;
+      case 'Pluck':
+        synth = new Tone.PolySynth(Tone.Synth, {
+          oscillator: { type: 'triangle' },
+          envelope: { attack: 0.002, decay: 0.22, sustain: 0.04, release: 0.18 },
+        });
+        break;
       case 'Subtractive':
       default:
         synth = new Tone.PolySynth(Tone.Synth, {

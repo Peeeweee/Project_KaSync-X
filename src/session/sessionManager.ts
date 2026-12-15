@@ -69,7 +69,15 @@ export interface KasyncSessionDocument {
   midiMappings: CcMapping[];
 }
 
-const instruments: InstrumentType[] = ['Subtractive', 'FM', 'Electric Piano', 'Pad'];
+const instruments: InstrumentType[] = [
+  'Subtractive',
+  'FM',
+  'Electric Piano',
+  'Pad',
+  'Grand Piano',
+  'Strings',
+  'Pluck',
+];
 const modes: InstrumentMode[] = ['Melody', 'Chord', 'Song'];
 const qualities: TrackingQuality[] = ['auto', 'audio', 'performance', 'balanced', 'quality'];
 const scales = ['Major', 'Minor', 'PentatonicMajor', 'PentatonicMinor', 'Blues'];

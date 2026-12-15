@@ -49,6 +49,33 @@ const INSTRUMENTS: InstrumentMeta[] = [
     accentColor: "#9D4EDD",
     svgPath: "M0,20 Q4,18 8,20 Q12,22 16,18 Q20,14 24,20 Q28,26 32,20",
   },
+  {
+    type: "Grand Piano",
+    label: "Grand Piano",
+    flavor: "Concert Acoustic",
+    shortcut: "5",
+    waveClass: "waveform-ep",
+    accentColor: "#38BDF8",
+    svgPath: "M0,20 L5,6 L10,24 L15,12 L20,26 L26,16 L32,20",
+  },
+  {
+    type: "Strings",
+    label: "Strings",
+    flavor: "Orchestral Ensemble",
+    shortcut: "6",
+    waveClass: "waveform-pad",
+    accentColor: "#00FF9C",
+    svgPath: "M0,20 C6,4 12,36 18,20 C24,4 28,32 32,20",
+  },
+  {
+    type: "Pluck",
+    label: "Pluck",
+    flavor: "Snappy Staccato",
+    shortcut: "7",
+    waveClass: "waveform-fm",
+    accentColor: "#FF6EB0",
+    svgPath: "M0,20 L6,2 L12,30 L18,14 L24,23 L32,20",
+  },
 ];
 
 export function InstrumentPanel() {
@@ -59,6 +86,9 @@ export function InstrumentPanel() {
     FM: 0,
     "Electric Piano": 0,
     Pad: 0,
+    "Grand Piano": 0,
+    Strings: 0,
+    Pluck: 0,
   });
 
   const handleSelect = (type: InstrumentType) => {
@@ -82,7 +112,7 @@ export function InstrumentPanel() {
       </div>
 
       {/* Instrument Cards */}
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-1.5 max-h-[calc(100vh-16rem)] overflow-y-auto pr-0.5">
         {INSTRUMENTS.map((inst) => {
           const isActive = currentInstrument === inst.type;
           const orderIdx = INSTRUMENT_ORDER.indexOf(inst.type);
@@ -175,7 +205,7 @@ export function InstrumentPanel() {
       <div className="flex items-center gap-2 px-1 pt-0.5">
         <div className="h-[1px] flex-1 bg-gradient-to-r from-transparent via-[var(--color-secondary)]/20 to-transparent" />
         <span className="text-[7px] text-[var(--color-metal-light)]/30 font-mono uppercase tracking-widest whitespace-nowrap">
-          Keys 1-4 · Tab
+          Keys 1-7 · Tab
         </span>
         <div className="h-[1px] flex-1 bg-gradient-to-r from-transparent via-[var(--color-secondary)]/20 to-transparent" />
       </div>

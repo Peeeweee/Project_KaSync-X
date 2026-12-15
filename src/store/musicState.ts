@@ -1,10 +1,25 @@
 import { create } from 'zustand';
 
 export type InstrumentMode = 'Melody' | 'Chord' | 'Song';
-export type InstrumentType = 'Subtractive' | 'FM' | 'Electric Piano' | 'Pad';
+export type InstrumentType =
+  | 'Subtractive'
+  | 'FM'
+  | 'Electric Piano'
+  | 'Pad'
+  | 'Grand Piano'
+  | 'Strings'
+  | 'Pluck';
 
-/** Canonical order for keyboard (1-4) and gesture cycling. */
-export const INSTRUMENT_ORDER: InstrumentType[] = ['Subtractive', 'FM', 'Electric Piano', 'Pad'];
+/** Canonical order for keyboard (1-7) and gesture cycling. */
+export const INSTRUMENT_ORDER: InstrumentType[] = [
+  'Subtractive',
+  'FM',
+  'Electric Piano',
+  'Pad',
+  'Grand Piano',
+  'Strings',
+  'Pluck',
+];
 
 export interface EffectsState {
   reverb: boolean;
