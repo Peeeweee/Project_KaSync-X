@@ -28,9 +28,9 @@ export class InstrumentService {
   // Failsafe watchdog to prevent hanging notes if release is missed
   private watchdogTimer: ReturnType<typeof setTimeout> | null = null;
 
-  private chorus: Tone.Chorus;
-  private bitcrusher: Tone.BitCrusher;
-  private delay: Tone.FeedbackDelay;
+  private chorus: Tone.Chorus | null = null;
+  private bitcrusher: Tone.BitCrusher | null = null;
+  private delay: Tone.FeedbackDelay | null = null;
   private reverb: Tone.Reverb | null = null;
 
   // AudioContext watchdog — resumes if browser auto-suspends it
@@ -41,20 +41,10 @@ export class InstrumentService {
     this.limiter = new Tone.Limiter(-3).toDestination();
     this.outputGate = new Tone.Gain(1).connect(this.limiter); // -3dBFS ceiling keeps peaks pristine without clipping
 
-    // Initialize Effects (reverb is lazy to avoid blocking on startup)
-    this.chorus     = new Tone.Chorus(4, 2.5, 0.4).start();
-    this.bitcrusher = new Tone.BitCrusher(16); // 16-bit = transparent; toggled via wet
-    this.delay      = new Tone.FeedbackDelay('8n', 0.35);
-
-    // Initial state: all bypassed
-    this.chorus.wet.value     = 0;
-    this.bitcrusher.wet.value = 0;
-    this.delay.wet.value      = 0;
-
-    // Build the direct effect chain
-    this.chorus.chain(this.bitcrusher, this.delay, this.outputGate);
-
+    // Effects (chorus, bitcrusher, delay, reverb) are created lazily on first enable
+    // so dry chord playback runs straight through synth -> outputGate -> limiter.
     this.synth = this.buildSynth(useMusicStore.getState().currentInstrument);
+    this.reconnectSignalChain();
 
     // AudioContext watchdog — auto-resumes if the browser suspends it
     this.unsubscribeMusicStore = useMusicStore.subscribe((state, prevState) => {
@@ -112,8 +102,21 @@ export class InstrumentService {
     }
     synth.maxPolyphony = 32;
     synth.volume.value = -8; // Loud, clear, punchy volume with headroom for chords
-    synth.connect(this.chorus);
     return synth;
+  }
+
+  private reconnectSignalChain() {
+    this.synth.disconnect();
+    const activeEffects = [this.chorus, this.bitcrusher, this.delay, this.reverb].filter(
+      (node): node is NonNullable<typeof node> => node !== null,
+    );
+    for (const effect of activeEffects) effect.disconnect();
+    if (activeEffects.length === 0) {
+      this.synth.connect(this.outputGate);
+    } else {
+      this.synth.chain(...activeEffects, this.outputGate);
+    }
+    if (this.dryMeter) this.synth.connect(this.dryMeter);
   }
 
   private resetWatchdog() {
@@ -164,6 +167,7 @@ export class InstrumentService {
     const notes = [...this.currentNotes];
     this.releaseVoices();
     this.synth = this.buildSynth(newInstrument);
+    this.reconnectSignalChain();
     if (monitored) this.startAudioMonitor();
     if (wasPlaying && notes.length > 0) {
       this.triggerChord(notes, 0.7);
@@ -265,30 +269,53 @@ export class InstrumentService {
     this.pendingSustainRelease = false;
   }
 
-  private getOrCreateReverb(): Tone.Reverb {
-    if (!this.reverb) {
+  private ensureEffectNodes(state: EffectsState): boolean {
+    let created = false;
+    if (state.chorus && !this.chorus) {
+      this.chorus = new Tone.Chorus(4, 2.5, 0.4).start();
+      this.chorus.wet.value = 0;
+      created = true;
+    }
+    if (state.bitcrusher && !this.bitcrusher) {
+      this.bitcrusher = new Tone.BitCrusher(16);
+      this.bitcrusher.wet.value = 0;
+      created = true;
+    }
+    if (state.delay && !this.delay) {
+      this.delay = new Tone.FeedbackDelay('8n', 0.35);
+      this.delay.wet.value = 0;
+      created = true;
+    }
+    if (state.reverb && !this.reverb) {
       this.reverb = new Tone.Reverb({ decay: effectDialSettings().decay, preDelay: 0.05 });
       this.reverb.wet.value = 0;
-      this.delay.disconnect();
-      this.delay.chain(this.reverb, this.outputGate);
+      created = true;
     }
-    return this.reverb;
+    return created;
   }
 
   public setEffects(state: EffectsState) {
     this.currentEffectsState = state;
     const wasSustaining = this.sustainEnabled;
     this.sustainEnabled = state.sustain;
+    if (this.ensureEffectNodes(state)) {
+      this.reconnectSignalChain();
+    }
     const rampTime = 0.1;
     const dial = effectDialSettings();
-    rampLiveParameter(this.chorus.wet, state.chorus ? Math.min(1, 0.5 * dial.amount) : 0, rampTime);
-    rampLiveParameter(this.bitcrusher.wet, state.bitcrusher ? Math.min(1, 0.7 * dial.amount) : 0, rampTime);
-    rampLiveParameter(this.delay.wet, state.delay ? Math.min(1, 0.4 * dial.amount) : 0, rampTime);
-    rampLiveParameter(this.delay.feedback, dial.feedback, rampTime);
-    if (state.reverb) {
-      const rev = this.getOrCreateReverb();
-      rampLiveParameter(rev.wet, Math.min(1, 0.6 * dial.amount), rampTime);
-      queueReverbDecay(rev, dial.decay);
+    if (this.chorus) {
+      rampLiveParameter(this.chorus.wet, state.chorus ? Math.min(1, 0.5 * dial.amount) : 0, rampTime);
+    }
+    if (this.bitcrusher) {
+      rampLiveParameter(this.bitcrusher.wet, state.bitcrusher ? Math.min(1, 0.7 * dial.amount) : 0, rampTime);
+    }
+    if (this.delay) {
+      rampLiveParameter(this.delay.wet, state.delay ? Math.min(1, 0.4 * dial.amount) : 0, rampTime);
+      rampLiveParameter(this.delay.feedback, dial.feedback, rampTime);
+    }
+    if (state.reverb && this.reverb) {
+      rampLiveParameter(this.reverb.wet, Math.min(1, 0.6 * dial.amount), rampTime);
+      queueReverbDecay(this.reverb, dial.decay);
     } else if (this.reverb) {
       rampLiveParameter(this.reverb.wet, 0, rampTime);
     }
@@ -316,9 +343,9 @@ export class InstrumentService {
     this.unsubscribeEffectDial();
     this.synth.releaseAll();
     this.synth.dispose();
-    this.chorus.dispose();
-    this.bitcrusher.dispose();
-    this.delay.dispose();
+    this.chorus?.dispose();
+    this.bitcrusher?.dispose();
+    this.delay?.dispose();
     this.reverb?.dispose();
     this.outputGate.dispose();
     this.limiter.dispose();

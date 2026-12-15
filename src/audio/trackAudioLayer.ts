@@ -17,10 +17,10 @@ export class TrackAudioLayer {
   private limiter: Tone.Limiter;
   private activeInstrument: InstrumentType = 'Subtractive';
   
-  private chorus: Tone.Chorus;
-  private bitcrusher: Tone.BitCrusher;
-  private delay: Tone.FeedbackDelay;
-  private reverb: Tone.Reverb | null = null; // lazy — IR generation is deferred to first use
+  private chorus: Tone.Chorus | null = null;
+  private bitcrusher: Tone.BitCrusher | null = null;
+  private delay: Tone.FeedbackDelay | null = null;
+  private reverb: Tone.Reverb | null = null;
   private sustainEnabled = false;
   private currentEffects: EffectsState | null = null;
   private unsubscribeEffectDial: () => void;
@@ -29,37 +29,52 @@ export class TrackAudioLayer {
     this.id = id;
     this.limiter = new Tone.Limiter(-3).toDestination();
     this.volumeNode = new Tone.Volume(0).connect(this.limiter);
-    
-    // Initialize effects (reverb is lazy — see getOrCreateReverb)
-    this.chorus = new Tone.Chorus(4, 2.5, 0.4).start();
-    this.bitcrusher = new Tone.BitCrusher(16);
-    this.delay = new Tone.FeedbackDelay('8n', 0.35);
 
-    // Initial state: bypassed
-    this.chorus.wet.value = 0;
-    this.bitcrusher.wet.value = 0;
-    this.delay.wet.value = 0;
-
-    // Build the effect chain (reverb slot is wired in lazily)
-    this.chorus.chain(this.bitcrusher, this.delay, this.volumeNode);
-
+    // Effects are created lazily on first enable to avoid idle DSP/AudioWorklet overhead.
     this.synth = this.buildSynth('Subtractive');
+    this.reconnectSignalChain();
     this.unsubscribeEffectDial = useEffectDialStore.subscribe(() => {
       const fx = this.currentEffects;
       if (fx && (fx.reverb || fx.delay || fx.chorus || fx.bitcrusher)) this.setEffects(fx);
     });
   }
 
-  /** Lazily create the reverb on first use — avoids blocking IR generation at construction time. */
-  private getOrCreateReverb(): Tone.Reverb {
-    if (!this.reverb) {
+  private reconnectSignalChain() {
+    this.synth.disconnect();
+    const activeEffects = [this.chorus, this.bitcrusher, this.delay, this.reverb].filter(
+      (node): node is NonNullable<typeof node> => node !== null,
+    );
+    for (const effect of activeEffects) effect.disconnect();
+    if (activeEffects.length === 0) {
+      this.synth.connect(this.volumeNode);
+    } else {
+      this.synth.chain(...activeEffects, this.volumeNode);
+    }
+  }
+
+  private ensureEffectNodes(state: EffectsState): boolean {
+    let created = false;
+    if (state.chorus && !this.chorus) {
+      this.chorus = new Tone.Chorus(4, 2.5, 0.4).start();
+      this.chorus.wet.value = 0;
+      created = true;
+    }
+    if (state.bitcrusher && !this.bitcrusher) {
+      this.bitcrusher = new Tone.BitCrusher(16);
+      this.bitcrusher.wet.value = 0;
+      created = true;
+    }
+    if (state.delay && !this.delay) {
+      this.delay = new Tone.FeedbackDelay('8n', 0.35);
+      this.delay.wet.value = 0;
+      created = true;
+    }
+    if (state.reverb && !this.reverb) {
       this.reverb = new Tone.Reverb({ decay: effectDialSettings().decay, preDelay: 0.05 });
       this.reverb.wet.value = 0;
-      // Re-wire chain to include reverb
-      this.delay.disconnect();
-      this.delay.chain(this.reverb, this.volumeNode);
+      created = true;
     }
-    return this.reverb;
+    return created;
   }
 
   private buildSynth(type: InstrumentType): Tone.PolySynth {
@@ -102,7 +117,6 @@ export class TrackAudioLayer {
     }
     synth.maxPolyphony = maxPolyphony;
     synth.volume.value = -8;
-    synth.connect(this.chorus);
     return synth;
   }
 
@@ -110,6 +124,7 @@ export class TrackAudioLayer {
     if (this.activeInstrument !== newInstrument) {
       this.activeInstrument = newInstrument;
       this.synth = this.buildSynth(newInstrument);
+      this.reconnectSignalChain();
     }
   }
 
@@ -117,18 +132,25 @@ export class TrackAudioLayer {
     this.currentEffects = state;
     const wasSustaining = this.sustainEnabled;
     this.sustainEnabled = state.sustain;
+    if (this.ensureEffectNodes(state)) {
+      this.reconnectSignalChain();
+    }
     // Smoothly ramp wet values to avoid clicking
     const rampTime = 0.1;
     const dial = effectDialSettings();
-    rampLiveParameter(this.chorus.wet, state.chorus ? Math.min(1, 0.6 * dial.amount) : 0, rampTime);
-    rampLiveParameter(this.bitcrusher.wet, state.bitcrusher ? Math.min(1, 0.8 * dial.amount) : 0, rampTime);
-    rampLiveParameter(this.delay.wet, state.delay ? Math.min(1, 0.5 * dial.amount) : 0, rampTime);
-    rampLiveParameter(this.delay.feedback, dial.feedback, rampTime);
-    // Reverb is lazy — only initialize it when actually enabled
-    if (state.reverb) {
-      const reverb = this.getOrCreateReverb();
-      rampLiveParameter(reverb.wet, Math.min(1, 0.7 * dial.amount), rampTime);
-      queueReverbDecay(reverb, dial.decay);
+    if (this.chorus) {
+      rampLiveParameter(this.chorus.wet, state.chorus ? Math.min(1, 0.6 * dial.amount) : 0, rampTime);
+    }
+    if (this.bitcrusher) {
+      rampLiveParameter(this.bitcrusher.wet, state.bitcrusher ? Math.min(1, 0.8 * dial.amount) : 0, rampTime);
+    }
+    if (this.delay) {
+      rampLiveParameter(this.delay.wet, state.delay ? Math.min(1, 0.5 * dial.amount) : 0, rampTime);
+      rampLiveParameter(this.delay.feedback, dial.feedback, rampTime);
+    }
+    if (state.reverb && this.reverb) {
+      rampLiveParameter(this.reverb.wet, Math.min(1, 0.7 * dial.amount), rampTime);
+      queueReverbDecay(this.reverb, dial.decay);
     } else if (this.reverb) {
       rampLiveParameter(this.reverb.wet, 0, rampTime);
     }
@@ -174,9 +196,9 @@ export class TrackAudioLayer {
     this.unsubscribeEffectDial();
     this.releaseAll();
     this.synth.dispose();
-    this.chorus.dispose();
-    this.bitcrusher.dispose();
-    this.delay.dispose();
+    this.chorus?.dispose();
+    this.bitcrusher?.dispose();
+    this.delay?.dispose();
     this.reverb?.dispose();
     this.volumeNode.dispose();
     this.limiter.dispose();

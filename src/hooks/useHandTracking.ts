@@ -8,7 +8,7 @@ import { attachBenchmarkVideo, isBenchmarkActive } from '../diagnostics/backendB
 import { recordTrackingCapture } from '../diagnostics/trackingCapture';
 import { usePerformanceStore } from '../diagnostics/performanceState';
 import { MainInferenceFrame, captureInferenceBitmap } from '../tracking/inferenceFrame';
-import { HandEmaFilter } from '../tracking/emaFilter';
+import { OneEuroHandFilter } from '../tracking/oneEuroFilter';
 import { computeGestures } from '../tracking/gestureRecognizer';
 import { HandGestureMemory, handRecoveryMs } from '../tracking/handRecovery';
 import { measureFingerCurls } from '../tracking/fingerArticulation';
@@ -62,7 +62,7 @@ export function useHandTracking(videoRef: RefObject<HTMLVideoElement | null>, de
   const workerRef = useRef<Worker | null>(null);
   const landmarkerRef = useRef<HandLandmarker | null>(null);
   const backendRef = useRef<InferenceBackend>(null);
-  const emaFilterRef = useRef(new HandEmaFilter(useTrackingSettingsStore.getState().smoothingAlpha));
+  const emaFilterRef = useRef(new OneEuroHandFilter(useTrackingSettingsStore.getState().smoothingAlpha));
   const roleTrackerRef = useRef(new HandRoleTracker());
   const gestureMemoryRef = useRef(new HandGestureMemory());
   const inFlightRequestRef = useRef<number | null>(null);

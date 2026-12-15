@@ -100,6 +100,15 @@ export class LooperService {
 
       const anySolo = state.tracks.some(track => track.isSoloed);
       state.tracks.forEach(track => {
+        if (track.isArmed) this.directInstrument?.setEffects(track.effects);
+
+        const previousTrack = prevState.tracks.find(candidate => candidate.id === track.id);
+        const eventsChanged = previousTrack && previousTrack.events !== track.events;
+        if (eventsChanged && track.events.length > 0 && this.directInstrument && !this.trackLayers[track.id]) {
+          this.ensureTrackLayer(track, state.loopBars, anySolo);
+          return;
+        }
+
         const layer = this.trackLayers[track.id];
         if (!layer) return;
         layer.setInstrument(track.instrument);
@@ -107,10 +116,7 @@ export class LooperService {
         layer.setVolume(track.volume);
         layer.setMuteSolo(track.isMuted, track.isSoloed, anySolo);
 
-        if (track.isArmed) this.directInstrument?.setEffects(track.effects);
-
-        const previousTrack = prevState.tracks.find(candidate => candidate.id === track.id);
-        if (previousTrack && previousTrack.events !== track.events) {
+        if (eventsChanged) {
           this.rebuildTrackPart(track.id, track.events);
         }
       });
@@ -180,22 +186,9 @@ export class LooperService {
     const anySolo = state.tracks.some(track => track.isSoloed);
 
     state.tracks.forEach(track => {
-      const layer = new TrackAudioLayer(track.id);
-      const part = new Tone.Part<[string, TrackEvent]>((time, event) => {
-        layer.triggerAttackRelease(event.notes, `${event.durationTicks}i`, time, event.velocity);
-      }).start(0);
-
-      part.loop = true;
-      part.loopEnd = `${state.loopBars}m`;
-      layer.setInstrument(track.instrument);
-      layer.setEffects(track.effects);
-      layer.setVolume(track.volume);
-      layer.setMuteSolo(track.isMuted, track.isSoloed, anySolo);
-
-      this.trackLayers[track.id] = layer;
-      this.trackParts[track.id] = part;
-      this.rebuildTrackPart(track.id, track.events);
-
+      if (track.events.length > 0) {
+        this.ensureTrackLayer(track, state.loopBars, anySolo);
+      }
       if (track.isArmed) this.directInstrument?.setEffects(track.effects);
     });
 
@@ -205,6 +198,30 @@ export class LooperService {
       const beat = Math.floor(Tone.Transport.ticks / Tone.Transport.PPQ) % transportState.beatsPerBar;
       this.metronomeSynth?.triggerAttackRelease(beat === 0 ? 'C6' : 'G5', '32n', time, beat === 0 ? 0.8 : 0.5);
     }, '4n');
+  }
+
+  private ensureTrackLayer(
+    track: ReturnType<typeof useLooperStore.getState>['tracks'][number],
+    loopBars: number,
+    anySolo: boolean,
+  ) {
+    if (this.trackLayers[track.id]) return;
+    const layer = new TrackAudioLayer(track.id);
+    const part = new Tone.Part<[string, TrackEvent]>((time, event) => {
+      layer.triggerAttackRelease(event.notes, `${event.durationTicks}i`, time, event.velocity);
+    }).start(0);
+
+    part.loop = true;
+    part.loopEnd = `${loopBars}m`;
+    layer.setInstrument(track.instrument);
+    layer.setEffects(track.effects);
+    layer.setVolume(track.volume);
+    layer.setMuteSolo(track.isMuted, track.isSoloed, anySolo);
+    if (this.performanceRecorder) layer.connectRecorder(this.performanceRecorder);
+
+    this.trackLayers[track.id] = layer;
+    this.trackParts[track.id] = part;
+    this.rebuildTrackPart(track.id, track.events);
   }
 
   private rebuildTrackPart(trackId: number, events: TrackEvent[]) {

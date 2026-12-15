@@ -96,16 +96,17 @@ describe('live instrument choke', () => {
     expect(synth.triggerRelease).toHaveBeenCalled();
     instrument.dispose();
   });
-  it('gates effects and stays silent until an explicit fresh attack', () => {
+  it('gates lazy effects and stays silent until an explicit fresh attack', () => {
     vi.useFakeTimers();
     const instrument = new InstrumentService();
     const gate = nodes.find(n => n.kind === 'Gain')!;
     const synth = nodes.find(n => n.kind === 'PolySynth')!;
-    const chorus = nodes.find(n => n.kind === 'Chorus')!;
-    expect(chorus.chain).toHaveBeenCalledWith(expect.anything(), expect.anything(), gate);
+    expect(nodes.filter(n => ['Chorus', 'BitCrusher', 'FeedbackDelay', 'Reverb'].includes(n.kind))).toHaveLength(0);
     instrument.setEffects({ sustain: true, reverb: true, delay: true, chorus: false, bitcrusher: false });
     const delay = nodes.find(n => n.kind === 'FeedbackDelay')!;
-    expect(delay.chain).toHaveBeenLastCalledWith(nodes.find(n => n.kind === 'Reverb'), gate);
+    const reverb = nodes.find(n => n.kind === 'Reverb')!;
+    expect(nodes.filter(n => n.kind === 'Chorus' || n.kind === 'BitCrusher')).toHaveLength(0);
+    expect(synth.chain).toHaveBeenLastCalledWith(delay, reverb, gate);
     instrument.triggerNote('C4', 0.8);
     instrument.releaseChord();
     expect(synth.triggerRelease).not.toHaveBeenCalled(); // Sustain is still respected normally.
