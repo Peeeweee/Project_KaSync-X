@@ -47,8 +47,8 @@ export function classicTrackingWorker(): Plugin {
         hash.update(name);
         hash.update(output.type === 'chunk' ? output.code : output.source);
       }
-      // Include non-hashed tracking assets so a model/runtime update changes cache generation.
-      for (const name of ['manifest.webmanifest', 'favicon.svg', 'icons.svg', 'hand_landmarker.task', 'wasm/vision_wasm_internal.js', 'wasm/vision_wasm_internal.wasm', 'wasm/vision_wasm_nosimd_internal.js', 'wasm/vision_wasm_nosimd_internal.wasm']) {
+      // Include non-hashed tracking and audio worklet assets so updates change cache generation.
+      for (const name of ['manifest.webmanifest', 'favicon.svg', 'icons.svg', 'chord-synth.worklet.js', 'hand_landmarker.task', 'wasm/vision_wasm_internal.js', 'wasm/vision_wasm_internal.wasm', 'wasm/vision_wasm_nosimd_internal.js', 'wasm/vision_wasm_nosimd_internal.wasm']) {
         hash.update(await readFile(resolve(outputDirectory, name)));
       }
       await writeFile(workerPath, source.replace('__KASYNC_BUILD_ID__', hash.digest('hex').slice(0, 16)));

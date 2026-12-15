@@ -3,6 +3,7 @@ const CACHE_NAME = 'kasync-shell-__KASYNC_BUILD_ID__';
 const SHELL_URLS = ['/', '/index.html', '/manifest.webmanifest', '/favicon.svg'];
 const TRACKING_URLS = [
   '/hand-tracking.worker.js',
+  '/chord-synth.worklet.js',
   '/hand_landmarker.task',
   '/wasm/vision_wasm_internal.js',
   '/wasm/vision_wasm_internal.wasm',

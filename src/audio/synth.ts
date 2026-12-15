@@ -4,6 +4,7 @@ import { effectDialSettings, useEffectDialStore } from '../store/effectDial';
 import { queueReverbDecay } from './effectDial';
 import { useMusicStore } from '../store/musicState';
 import { usePerformanceStore } from '../diagnostics/performanceState';
+import { WorkletChordSynth } from './workletSynth';
 import type { InstrumentType, EffectsState } from '../store/musicState';
 
 // Live voices use immediate attack/release, with a watchdog for lost release events.
@@ -13,6 +14,8 @@ const FALLBACK_RELEASE_MS = 8000;
 
 export class InstrumentService {
   private synth: Tone.PolySynth;
+  private workletSynth: WorkletChordSynth | null = null;
+  private disposed = false;
   private limiter: Tone.Limiter;
   private outputGate: Tone.Gain;
   private voiceRelease = 0.22;
@@ -45,6 +48,7 @@ export class InstrumentService {
     // so dry chord playback runs straight through synth -> outputGate -> limiter.
     this.synth = this.buildSynth(useMusicStore.getState().currentInstrument);
     this.reconnectSignalChain();
+    void this.initWorkletEngine();
 
     // AudioContext watchdog — auto-resumes if the browser suspends it
     this.unsubscribeMusicStore = useMusicStore.subscribe((state, prevState) => {
@@ -61,7 +65,8 @@ export class InstrumentService {
   private buildSynth(type: InstrumentType): Tone.PolySynth {
     // Dispose old synth if switching
     if (this.synth) {
-      this.synth.releaseAll(Tone.immediate());
+      this.workletSynth?.releaseAll(0.006);
+    this.synth.releaseAll(Tone.immediate());
       this.synth.disconnect();
       this.synth.dispose();
     }
@@ -105,18 +110,46 @@ export class InstrumentService {
     return synth;
   }
 
+  private async initWorkletEngine() {
+    try {
+      const rawContext = (Tone.context as { rawContext?: unknown } | undefined)?.rawContext ?? null;
+      const engine = await WorkletChordSynth.create(rawContext, useMusicStore.getState().currentInstrument);
+      if (!engine) return;
+      if (this.disposed) {
+        engine.dispose();
+        return;
+      }
+      this.workletSynth = engine;
+      this.reconnectSignalChain();
+      if (this.isPlaying && this.currentNotes.length > 0) {
+        this.synth.releaseAll(Tone.immediate());
+        this.workletSynth.triggerAttack(this.currentNotes, 0.8);
+      }
+    } catch {
+      // Keep Tone.PolySynth fallback if AudioWorklet initialization is unavailable.
+    }
+  }
+
   private reconnectSignalChain() {
     this.synth.disconnect();
+    this.workletSynth?.disconnect();
     const activeEffects = [this.chorus, this.bitcrusher, this.delay, this.reverb].filter(
       (node): node is NonNullable<typeof node> => node !== null,
     );
     for (const effect of activeEffects) effect.disconnect();
+    const firstStage = activeEffects[0] ?? this.outputGate;
     if (activeEffects.length === 0) {
       this.synth.connect(this.outputGate);
     } else {
       this.synth.chain(...activeEffects, this.outputGate);
     }
-    if (this.dryMeter) this.synth.connect(this.dryMeter);
+    if (this.workletSynth) {
+      Tone.connect(this.workletSynth.audioNode, firstStage);
+    }
+    if (this.dryMeter) {
+      this.synth.connect(this.dryMeter);
+      if (this.workletSynth) Tone.connect(this.workletSynth.audioNode, this.dryMeter);
+    }
   }
 
   private resetWatchdog() {
@@ -131,9 +164,13 @@ export class InstrumentService {
   }
 
   public getAudioStatus() {
-    return { attacks: this.attackCount, activeVoices: this.synth.activeVoices,
+    return {
+      attacks: this.attackCount,
+      activeVoices: this.workletSynth ? this.workletSynth.activeVoices : this.synth.activeVoices,
+      engine: this.workletSynth ? 'worklet' : 'polysynth',
       gate: this.outputGate.gain.value, playing: this.isPlaying,
-      dryDb: this.meterDb(this.dryMeter), outputDb: this.meterDb(this.outputMeter) };
+      dryDb: this.meterDb(this.dryMeter), outputDb: this.meterDb(this.outputMeter),
+    };
   }
 
   private meterDb(meter: Tone.Meter | null) {
@@ -147,11 +184,15 @@ export class InstrumentService {
     this.dryMeter = new Tone.Meter({ smoothing: 0 });
     this.outputMeter = new Tone.Meter({ smoothing: 0 });
     this.synth.connect(this.dryMeter);
+    if (this.workletSynth) Tone.connect(this.workletSynth.audioNode, this.dryMeter);
     this.limiter.connect(this.outputMeter);
   }
 
   public stopAudioMonitor() {
-    if (this.dryMeter) this.synth.disconnect(this.dryMeter);
+    if (this.dryMeter) {
+      this.synth.disconnect(this.dryMeter);
+      if (this.workletSynth) this.reconnectSignalChain();
+    }
     if (this.outputMeter) this.limiter.disconnect(this.outputMeter);
     this.dryMeter?.dispose();
     this.outputMeter?.dispose();
@@ -161,6 +202,12 @@ export class InstrumentService {
 
   private switchInstrument(newInstrument: InstrumentType) {
     const startedAt = performance.now();
+    if (this.workletSynth) {
+      this.voiceRelease = { Subtractive: 0.22, FM: 0.28, 'Electric Piano': 0.35, Pad: 0.55 }[newInstrument];
+      this.workletSynth.setInstrument(newInstrument);
+      usePerformanceStore.setState({ instrumentSwitchMs: performance.now() - startedAt });
+      return;
+    }
     const monitored = this.dryMeter !== null;
     this.stopAudioMonitor();
     const wasPlaying = this.isPlaying;
@@ -208,13 +255,18 @@ export class InstrumentService {
     const notesToAttack = notes.filter(note => !this.currentNotes.includes(note));
     const isChordTransfer = notesToRelease.length > 0 && notesToAttack.length > 0 && !this.sustainEnabled;
     if (notesToRelease.length > 0) {
-      if (isChordTransfer) {
-        // Free outgoing chord voices quickly so rapid chord transfers do not pile up polyphony.
-        this.synth.set({ envelope: { release: Math.min(this.voiceRelease, 0.06) } });
-      }
-      this.synth.triggerRelease(notesToRelease, eventTime);
-      if (isChordTransfer) {
-        this.synth.set({ envelope: { release: this.voiceRelease } });
+      const transferRelease = isChordTransfer ? Math.min(this.voiceRelease, 0.06) : this.voiceRelease;
+      if (this.workletSynth) {
+        this.workletSynth.triggerRelease(notesToRelease, transferRelease);
+      } else {
+        if (isChordTransfer) {
+          // Free outgoing chord voices quickly so rapid chord transfers do not pile up polyphony.
+          this.synth.set({ envelope: { release: transferRelease } });
+        }
+        this.synth.triggerRelease(notesToRelease, eventTime);
+        if (isChordTransfer) {
+          this.synth.set({ envelope: { release: this.voiceRelease } });
+        }
       }
     }
 
@@ -224,7 +276,11 @@ export class InstrumentService {
 
     // Live input should bypass Tone's scheduler look-ahead.
     if (notesToAttack.length > 0) {
-      this.synth.triggerAttack(notesToAttack, eventTime, safeVelocity);
+      if (this.workletSynth) {
+        this.workletSynth.triggerAttack(notesToAttack, safeVelocity);
+      } else {
+        this.synth.triggerAttack(notesToAttack, eventTime, safeVelocity);
+      }
       this.attackCount++;
     }
     this.resetWatchdog();
@@ -251,11 +307,15 @@ export class InstrumentService {
       this.outputGate.gain.rampTo(0, 0.006, eventTime);
     }
     if (this.isPlaying) {
-      // Shorten release before scheduling note-offs so old pad voices cannot return on retrigger.
-      if (choke) this.synth.set({ envelope: { release: 0.006 } });
-      if (this.currentNotes.length > 0) this.synth.triggerRelease(this.currentNotes, eventTime);
-      this.synth.releaseAll(eventTime);
-      if (choke) this.synth.set({ envelope: { release: this.voiceRelease } });
+      if (this.workletSynth) {
+        this.workletSynth.releaseAll(choke ? 0.006 : this.voiceRelease);
+      } else {
+        // Shorten release before scheduling note-offs so old pad voices cannot return on retrigger.
+        if (choke) this.synth.set({ envelope: { release: 0.006 } });
+        if (this.currentNotes.length > 0) this.synth.triggerRelease(this.currentNotes, eventTime);
+        this.synth.releaseAll(eventTime);
+        if (choke) this.synth.set({ envelope: { release: this.voiceRelease } });
+      }
     }
 
     this.isPlaying    = false;
@@ -269,6 +329,7 @@ export class InstrumentService {
       clearTimeout(this.watchdogTimer);
       this.watchdogTimer = null;
     }
+    this.workletSynth?.releaseAll(0.006);
     this.synth.releaseAll(Tone.immediate());
     this.isPlaying    = false;
     this.currentNotes = [];
@@ -343,10 +404,13 @@ export class InstrumentService {
   }
 
   public dispose() {
+    this.disposed = true;
     this.stopAudioMonitor();
     if (this.watchdogTimer) clearTimeout(this.watchdogTimer);
     this.unsubscribeMusicStore();
     this.unsubscribeEffectDial();
+    this.workletSynth?.dispose();
+    this.workletSynth = null;
     this.synth.releaseAll();
     this.synth.dispose();
     this.chorus?.dispose();
