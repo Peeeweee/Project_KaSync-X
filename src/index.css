@@ -1344,12 +1344,20 @@ textarea:focus-visible,
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
 }
 
-/* Keep the Open Palm helper captions subtle when idle so the circles breathe cleanly */
+/* Keep the Open Palm helper captions compact and clear of the bottom performance dock */
 .kasync-ring-caption {
+  top: min(calc(var(--kasync-stage-y) + var(--kasync-wheel-size) * 0.51), calc(100vh - 13.5rem));
+  padding: 4px 10px;
+  font-size: 9px;
+  line-height: 1.25;
   opacity: 0.72;
   border: 1px solid var(--hud-hairline);
   backdrop-filter: blur(8px);
   transition: opacity 180ms ease, border-color 180ms ease;
+}
+
+.kasync-ring-caption strong {
+  font-size: 8.5px;
 }
 
 .kasync-ring-caption:hover,
@@ -1358,13 +1366,20 @@ textarea:focus-visible,
   border-color: color-mix(in srgb, var(--color-secondary) 55%, transparent);
 }
 
-/* Top HUD Theme Switcher (sits cleanly beside the Project pill) */
+/* Give the twin wheels comfortable vertical breathing room above the dock on desktop */
+@media (min-width: 901px) and (min-height: 651px) {
+  .kasync-app {
+    --kasync-stage-y: 44%;
+  }
+}
+
+/* Top HUD Theme Switcher (matches Project pill height & sits cleanly beside it) */
 .kasync-theme-switcher {
-  right: calc(var(--kasync-edge, 1.5rem) + 22.5rem);
+  right: calc(var(--kasync-edge, 1.5rem) + 21.75rem);
 }
 
 .kasync-theme-trigger {
-  border-radius: 999px;
+  border-radius: 4px;
   cursor: pointer;
 }
 
