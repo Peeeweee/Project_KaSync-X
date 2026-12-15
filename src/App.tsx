@@ -90,6 +90,7 @@ function App() {
         useArrangementStore.getState().setOpen(false);
         useSessionStore.getState().setPanelOpen(false);
         useTrackingSettingsStore.getState().setPanelOpen(false);
+        if (useMidiStore.getState().isPanelOpen) useMidiStore.getState().togglePanel();
         if (songStore.isSongPanelOpen) songStore.toggleSongPanel();
         return;
       }

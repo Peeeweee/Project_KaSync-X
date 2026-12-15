@@ -70,19 +70,23 @@ export function RootWheel() {
   );
 
   useEffect(() => {
-    if (svgRef.current) {
-      const rect = svgRef.current.getBoundingClientRect();
-      layoutCache.current = { width: rect.width, height: rect.height, left: rect.left, top: rect.top };
-    }
-    if (typeof ResizeObserver === 'undefined' || !svgRef.current) return;
-    const observer = new ResizeObserver(() => {
+    const updateLayout = () => {
       if (svgRef.current) {
         const rect = svgRef.current.getBoundingClientRect();
         layoutCache.current = { width: rect.width, height: rect.height, left: rect.left, top: rect.top };
       }
-    });
+    };
+    updateLayout();
+    window.addEventListener('resize', updateLayout);
+    if (typeof ResizeObserver === 'undefined' || !svgRef.current) {
+      return () => window.removeEventListener('resize', updateLayout);
+    }
+    const observer = new ResizeObserver(updateLayout);
     observer.observe(svgRef.current);
-    return () => observer.disconnect();
+    return () => {
+      window.removeEventListener('resize', updateLayout);
+      observer.disconnect();
+    };
   }, [mode]);
 
   useEffect(() => {
@@ -168,7 +172,7 @@ export function RootWheel() {
       } else {
         // Finger is OUTSIDE the active zone — freeze, silence
         if (containerRef.current) containerRef.current.style.transform = 'translate(-50%, -50%)';
-        if (music.hoveredRoot || music.hoveredBass) {
+        if (music.hoveredBass) {
           music.setMusicState({ hoveredBass: null });
         }
       }
@@ -177,6 +181,7 @@ export function RootWheel() {
     return unsub;
   }, [
     mode,
+    ROOT_RADIUS,
     currentScale,
     currentKey,
     snapToScale,

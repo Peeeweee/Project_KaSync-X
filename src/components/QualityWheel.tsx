@@ -25,20 +25,24 @@ export function QualityWheel() {
   const extendedWedge = useMemo(() => getWedgePath(BASIC_RADIUS + 5, EXTENDED_RADIUS, 360 / CHORD_QUALITIES.extended.length), []);
 
   useEffect(() => {
-    if (svgRef.current) {
-      const rect = svgRef.current.getBoundingClientRect();
-      layoutCache.current = { width: rect.width, height: rect.height, left: rect.left, top: rect.top };
-    }
-    if (typeof ResizeObserver === 'undefined' || !svgRef.current) return;
-    const observer = new ResizeObserver(() => {
+    const updateLayout = () => {
       if (svgRef.current) {
         const rect = svgRef.current.getBoundingClientRect();
         layoutCache.current = { width: rect.width, height: rect.height, left: rect.left, top: rect.top };
       }
-    });
+    };
+    updateLayout();
+    window.addEventListener('resize', updateLayout);
+    if (typeof ResizeObserver === 'undefined' || !svgRef.current) {
+      return () => window.removeEventListener('resize', updateLayout);
+    }
+    const observer = new ResizeObserver(updateLayout);
     observer.observe(svgRef.current);
-    return () => observer.disconnect();
-  }, []);
+    return () => {
+      window.removeEventListener('resize', updateLayout);
+      observer.disconnect();
+    };
+  }, [mode]);
 
   useEffect(() => {
     const unsub = useHandStore.subscribe((state) => {
@@ -78,7 +82,8 @@ export function QualityWheel() {
       const renderedSize = measuredWidth > 0 ? measuredWidth : SIZE;
       const scale = renderedSize / SIZE;
       const INNER_DEAD = INNER_RADIUS * scale;
-      const OUTER_DEAD = (EXTENDED_RADIUS + 12) * scale;
+      const maxOuterRadius = showExtendedQualities ? EXTENDED_RADIUS : BASIC_RADIUS;
+      const OUTER_DEAD = (maxOuterRadius + 12) * scale;
       const isInActiveZone = dist >= INNER_DEAD && dist <= OUTER_DEAD;
 
       if (isInActiveZone) {
@@ -95,7 +100,8 @@ export function QualityWheel() {
 
         const isExtended = dist > (BASIC_RADIUS + 3) * scale && showExtendedQualities;
 
-        let nextQuality = hoveredQuality;
+        const music = useMusicStore.getState();
+        let nextQuality = music.hoveredQuality;
 
         if (isExtended) {
           const segAngle = (2 * Math.PI) / CHORD_QUALITIES.extended.length;
@@ -107,7 +113,6 @@ export function QualityWheel() {
           nextQuality = CHORD_QUALITIES.basic[index];
         }
 
-        const music = useMusicStore.getState();
         if (nextQuality !== music.hoveredQuality) {
           music.setMusicState({ hoveredQuality: nextQuality });
         }
