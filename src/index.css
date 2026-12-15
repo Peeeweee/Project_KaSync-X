@@ -1225,38 +1225,20 @@ textarea:focus-visible,
   --hud-glow: rgba(255, 59, 92, 0.26);
 }
 
-/* Cockpit radial vignette so holographic circles stand out cleanly over any room lighting */
+/* Cockpit radial vignette (single lightweight gradient, zero per-frame blur) */
 .kasync-hud-vignette {
-  background:
-    radial-gradient(circle at 50% 48%, transparent 32%, rgba(2, 4, 10, 0.62) 82%, rgba(2, 4, 10, 0.86) 100%),
-    linear-gradient(to bottom, rgba(2, 4, 10, 0.55) 0%, transparent 18%, transparent 80%, rgba(2, 4, 10, 0.72) 100%);
+  background: radial-gradient(circle at 50% 48%, transparent 38%, rgba(2, 4, 10, 0.72) 100%);
 }
 
-/* Jarvis orbiting concentric telemetry arcs */
-@keyframes kasync-orbit-cw {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-@keyframes kasync-orbit-ccw {
-  from { transform: rotate(360deg); }
-  to { transform: rotate(0deg); }
-}
-
-.kasync-jarvis-orbit {
-  animation: kasync-orbit-cw 55s linear infinite;
-}
-
+/* Jarvis concentric dashed arcs stay static to avoid per-frame SVG rasterization
+   competing with MediaPipe GPU hand tracking. */
+.kasync-jarvis-orbit,
 .kasync-jarvis-orbit--reverse {
-  animation: kasync-orbit-ccw 80s linear infinite;
+  animation: none;
 }
 
-.low-perf-mode .kasync-jarvis-orbit,
-.low-perf-mode .kasync-jarvis-orbit--reverse {
-  animation: none !important;
-}
-
-/* Unified HUD glassmorphism across all cockpit panels */
+/* Unified HUD surfaces across all cockpit panels — intentionally NO backdrop-filter blur
+   over live webcam video so the GPU stays 100% free for hand tracking. */
 :is(
   .kasync-rail-heading,
   .kasync-mixer-track,
@@ -1274,32 +1256,16 @@ textarea:focus-visible,
 ) {
   background: var(--ui-surface);
   border: 1px solid var(--hud-hairline);
-  backdrop-filter: blur(12px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 8px 24px rgba(0, 0, 0, 0.45);
-}
-
-.low-perf-mode :is(
-  .kasync-rail-heading,
-  .kasync-mixer-track,
-  .kasync-instrument-card,
-  .kasync-performance-strip,
-  .kasync-primary-controls,
-  .kasync-control-panel,
-  .kasync-theme-trigger,
-  .kasync-theme-menu
-) {
   backdrop-filter: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 /* Theme-aware accents (replaces hardcoded hex inconsistencies) */
 .kasync-primary-controls {
   border-color: color-mix(in srgb, var(--color-secondary) 38%, transparent);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 8px 28px rgba(0, 0, 0, 0.55),
-    0 0 22px var(--hud-glow);
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 0 16px var(--hud-glow);
 }
 
 .kasync-selection-instrument,
@@ -1331,17 +1297,16 @@ textarea:focus-visible,
 
 .kasync-tracking-panel {
   border-color: color-mix(in srgb, var(--color-secondary) 42%, transparent);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65), 0 0 24px var(--hud-glow);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
 }
 
-/* Sleeker bottom-left camera dock matching the cockpit glass style */
+/* Sleeker bottom-left camera dock matching the cockpit style (no GPU blur) */
 .kasync-camera-controls {
   padding: 5px 8px;
   border-radius: 10px;
   background: var(--ui-surface);
   border: 1px solid var(--hud-hairline);
-  backdrop-filter: blur(10px);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  backdrop-filter: none;
 }
 
 /* Keep the Open Palm helper captions visible and cleanly ABOVE the wheels
@@ -1351,10 +1316,10 @@ textarea:focus-visible,
   padding: 4px 10px;
   font-size: 9px;
   line-height: 1.25;
-  opacity: 0.85;
+  opacity: 0.88;
   visibility: visible;
   border: 1px solid var(--hud-hairline);
-  backdrop-filter: blur(8px);
+  backdrop-filter: none;
   transition: opacity 180ms ease, border-color 180ms ease;
 }
 
