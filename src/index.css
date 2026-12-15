@@ -1344,33 +1344,46 @@ textarea:focus-visible,
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
 }
 
-/* Keep the Open Palm helper captions compact and clear of the bottom performance dock */
+/* Hide the Open Palm helper captions when idle so they never overlap the circles or dock;
+   fade them in cleanly only when you actively show your palm or drag the ring. */
 .kasync-ring-caption {
-  top: min(calc(var(--kasync-stage-y) + var(--kasync-wheel-size) * 0.51), calc(100vh - 13.5rem));
+  top: min(calc(var(--kasync-stage-y) + var(--kasync-wheel-size) * 0.56 + 0.25rem), calc(100vh - 11.75rem));
   padding: 4px 10px;
   font-size: 9px;
   line-height: 1.25;
-  opacity: 0.72;
+  opacity: 0;
+  visibility: hidden;
   border: 1px solid var(--hud-hairline);
   backdrop-filter: blur(8px);
-  transition: opacity 180ms ease, border-color 180ms ease;
+  transition: opacity 180ms ease, visibility 180ms ease, border-color 180ms ease;
 }
 
 .kasync-ring-caption strong {
   font-size: 8.5px;
 }
 
-.kasync-ring-caption:hover,
 .kasync-ring-caption[data-active="true"] {
-  opacity: 1;
+  opacity: 0.96;
+  visibility: visible;
   border-color: color-mix(in srgb, var(--color-secondary) 55%, transparent);
 }
 
-/* Give the twin wheels comfortable vertical breathing room above the dock on desktop */
+/* Reclaim the space below the wheels so the Wakanda / Jarvis circles are bigger with zero overlap */
 @media (min-width: 901px) and (min-height: 651px) {
   .kasync-app {
-    --kasync-stage-y: 44%;
+    --kasync-stage-y: 45%;
+    --kasync-wheel-size: min(
+      72vh,
+      43vw,
+      36rem,
+      calc((var(--kasync-available-space) - 0.5rem) / 1.1),
+      calc((100vh - 16.5rem) / 1.1)
+    );
   }
+}
+
+.kasync-volume-ring.is-active .volume-ring-level {
+  filter: drop-shadow(0 0 6px var(--color-secondary));
 }
 
 /* Top HUD Theme Switcher (matches Project pill height & sits cleanly beside it) */

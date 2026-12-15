@@ -134,7 +134,11 @@ export function VolumeRing({ kind = 'volume' }: { kind?: 'volume' | 'effects' })
       </g>
     </svg>
   </div>
-    <div id={`ring-hint-${kind}`} className={`kasync-ring-caption kasync-ring-caption--${kind}`}>
+    <div
+      id={`ring-hint-${kind}`}
+      data-active={dragging || ready || !!owner ? 'true' : 'false'}
+      className={`kasync-ring-caption kasync-ring-caption--${kind}`}
+    >
       <strong>{dragging ? `Adjusting ${kind === 'volume' ? 'volume' : 'effects'}` : ready ? 'Five fingers linked · turn wrist' : 'Open palm · turn wrist'}</strong>
       <span>{kind === 'volume' ? 'Clockwise louder · counterclockwise softer' : effectNames ? 'Clockwise stronger · longer tail' : 'Enable an effect in the FX controls'}</span>
     </div>
