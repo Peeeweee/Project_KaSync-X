@@ -127,4 +127,10 @@ describe('closed-pinch cut and resume', () => {
     expect(pinchOnly.update({ ...pinch([0.2, 0.2, 0.2]), articulationMode: 'pinch' })).toMatchObject({ isKeyDown: true, pressId: 1 });
     expect(pinchOnly.update({ ...pinch([0.8, 0.8, 0.8]), articulationMode: 'pinch' })).toMatchObject({ isKeyDown: true, pressId: 1 });
   });
+  it('ignores fast wobble on straight upright OK-sign fingers so CUT HELD never false-triggers', () => {
+    const tracker = new PinchPressTracker();
+    expect(tracker.update({ ...pinch([0.03, 0.04, 0.03]), timestampMs: 0 })).toMatchObject({ isKeyDown: true, pressId: 1 });
+    // 0.03 -> 0.12 in 30ms has high velocity (3.0/s) and +0.09 travel, but the finger is still straight (< 0.16)
+    expect(tracker.update({ ...pinch([0.12, 0.04, 0.03]), timestampMs: 30 })).toMatchObject({ isKeyDown: true, pressId: 1 });
+  });
 });

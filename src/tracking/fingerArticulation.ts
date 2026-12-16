@@ -44,10 +44,13 @@ export function measureFingerCurls(image: Landmark[], aspect = 1, world?: Landma
 // so rapid eighth-note / staccato passages register cleanly.
 const PRESS_TRAVEL = .14;
 const LIFT_TRAVEL = .085;
-const FAST_PRESS_TRAVEL = .075;
+const FAST_PRESS_TRAVEL = .08;
 const FAST_LIFT_TRAVEL = .055;
-const FAST_PRESS_VELOCITY = 1.6; // curl units / sec
+const FAST_PRESS_VELOCITY = 1.85; // curl units / sec
 const FAST_LIFT_VELOCITY = 1.4;  // curl units / sec
+// A finger held straight upright (like the "OK" sign) sits around 0.02-0.13 curl.
+// Require at least 0.16 curl before a velocity-assisted cut can fire so wobble never locks CUT HELD.
+const MIN_FAST_PRESS_CURL = .16;
 
 /** Follow each finger's stroke so a lift can rearm at a naturally bent rest pose. */
 export class FingerArticulationTracker {
@@ -115,7 +118,7 @@ export class FingerArticulationTracker {
       } else {
         this.rest[i] = Math.min(rest,curl);
         const travel = this.rearmed[i] ? LIFT_TRAVEL : PRESS_TRAVEL;
-        const fastPress = dtSec !== null && velocity >= FAST_PRESS_VELOCITY && curl - this.rest[i]! >= FAST_PRESS_TRAVEL;
+        const fastPress = dtSec !== null && curl >= MIN_FAST_PRESS_CURL && velocity >= FAST_PRESS_VELOCITY && curl - this.rest[i]! >= FAST_PRESS_TRAVEL;
         if (curl-this.rest[i]! >= travel || fastPress) {
           this.down[i] = true;
           this.peak[i] = curl;
