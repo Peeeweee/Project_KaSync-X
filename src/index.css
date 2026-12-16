@@ -1586,26 +1586,36 @@ textarea:focus-visible,
     opacity: 0.78;
   }
 
-  /* Center twin wheels slightly below the captions with generous clearance above the dock */
+  /* Center twin wheels with reclaimed stage width & height so circles are bigger across all modes */
   .kasync-app {
-    --kasync-stage-y: 50%;
+    --kasync-edge: 1rem;
+    --kasync-panel-width: 10.25rem;
+    --kasync-center-space: 3.5rem;
+    --kasync-available-space: calc(50vw - var(--kasync-center-space) - var(--kasync-edge) - var(--kasync-panel-width));
+    --kasync-left-wheel-x: calc((var(--kasync-edge) + var(--kasync-panel-width) + 50vw - var(--kasync-center-space)) / 2);
+    --kasync-right-wheel-x: calc(100% - var(--kasync-left-wheel-x));
+    --kasync-stage-y: 49%;
     --kasync-wheel-size: min(
-      58vh,
-      41vw,
-      34rem,
+      64vh,
+      43vw,
+      38rem,
       calc((var(--kasync-available-space) - 0.5rem) / 1.1),
-      calc((100vh - 18.5rem) / 1.1)
+      calc((100vh - 16.5rem) / 1.1)
     );
   }
 
+  .kasync-performance-dock {
+    bottom: 1rem;
+  }
+
   .kasync-app:has(.kasync-song-hud) {
-    --kasync-stage-y: 54%;
+    --kasync-stage-y: 53%;
     --kasync-wheel-size: min(
-      52vh,
-      40vw,
-      31rem,
+      56vh,
+      42vw,
+      34rem,
       calc((var(--kasync-available-space) - 0.5rem) / 1.1),
-      calc((100vh - 21.5rem) / 1.1)
+      calc((100vh - 20rem) / 1.1)
     );
   }
 
