@@ -1613,3 +1613,162 @@ textarea:focus-visible,
     top: 8.25rem !important;
   }
 }
+
+
+/* ───────────────────────────────────────────────────────────────────────────
+   Direction A: Cinema FUI (Iron Man / Wakanda / Territory Studio Aesthetic)
+   Pure static CSS geometry — chamfered 45° corners, L-shaped HUD brackets,
+   recessed obsidian wells, and laser-cut active accents. Zero GPU blur cost.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+/* Top visor telemetry hairline tying Logo, Command Strip, and Telemetry together */
+.kasync-visor-rail {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    var(--color-secondary) 0%,
+    color-mix(in srgb, var(--color-secondary) 28%, transparent) 18%,
+    color-mix(in srgb, var(--color-primary-glow) 18%, transparent) 50%,
+    color-mix(in srgb, var(--color-secondary) 28%, transparent) 82%,
+    var(--color-secondary) 100%
+  );
+  opacity: 0.55;
+}
+
+.kasync-visor-rail::before,
+.kasync-visor-rail::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  width: 1px;
+  height: 7px;
+  background: var(--color-secondary);
+  opacity: 0.75;
+}
+
+.kasync-visor-rail::before { left: 0; }
+.kasync-visor-rail::after { right: 0; }
+
+/* Chamfered 45° FUI panels — replaces generic rounded web cards */
+:is(
+  .kasync-rail-heading,
+  .kasync-performance-strip,
+  .kasync-primary-controls,
+  .kasync-control-panel,
+  .kasync-song-console,
+  .kasync-song-sections,
+  .kasync-session-panel,
+  .kasync-tracking-panel,
+  .kasync-theme-menu
+) {
+  border-radius: 0 !important;
+  clip-path: polygon(
+    10px 0,
+    100% 0,
+    100% calc(100% - 10px),
+    calc(100% - 10px) 100%,
+    0 100%,
+    0 10px
+  );
+  background-color: var(--ui-surface);
+  /* Subtle L-shaped HUD corner brackets + whisper-faint top scan highlight */
+  background-image:
+    linear-gradient(to right, var(--color-secondary), var(--color-secondary)),
+    linear-gradient(to bottom, var(--color-secondary), var(--color-secondary)),
+    linear-gradient(to left, var(--color-primary-glow), var(--color-primary-glow)),
+    linear-gradient(to top, var(--color-primary-glow), var(--color-primary-glow)),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.035) 0%, transparent 45%);
+  background-size:
+    10px 1.5px,
+    1.5px 10px,
+    10px 1.5px,
+    1.5px 10px,
+    100% 100%;
+  background-position:
+    top right,
+    top right,
+    bottom left,
+    bottom left,
+    0 0;
+  background-repeat: no-repeat;
+  border: 1px solid color-mix(in srgb, var(--color-secondary) 22%, var(--ui-border));
+}
+
+/* Compact chamfered FUI track & instrument modules */
+:is(.kasync-mixer-track, .kasync-instrument-card) {
+  border-radius: 0 !important;
+  clip-path: polygon(
+    7px 0,
+    100% 0,
+    100% calc(100% - 7px),
+    calc(100% - 7px) 100%,
+    0 100%,
+    0 7px
+  );
+  background: var(--ui-surface);
+  border: 1px solid color-mix(in srgb, var(--ui-border) 85%, transparent);
+  border-left: 2px solid color-mix(in srgb, var(--color-metal-light) 35%, transparent);
+}
+
+.kasync-mixer-track[data-armed="true"],
+.kasync-instrument-card[aria-pressed="true"] {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-primary) 20%, var(--ui-surface-raised)) 0%,
+    var(--ui-surface-raised) 65%
+  );
+  border-color: color-mix(in srgb, var(--color-secondary) 45%, transparent);
+  border-left: 2.5px solid var(--color-secondary);
+}
+
+/* Top command buttons & Open Palm badges: crisp tactical beveled tabs */
+:is(.kasync-camera-controls, .kasync-theme-trigger, .kasync-session-trigger, .kasync-ring-caption) {
+  border-radius: 0 !important;
+  clip-path: polygon(
+    6px 0,
+    100% 0,
+    100% calc(100% - 6px),
+    calc(100% - 6px) 100%,
+    0 100%,
+    0 6px
+  );
+  border: 1px solid color-mix(in srgb, var(--color-secondary) 32%, var(--ui-border));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-secondary) 7%, var(--ui-surface)) 0%,
+    var(--ui-surface) 100%
+  );
+}
+
+/* Tactical chamfered Telemetry piano container */
+.kasync-visualizer {
+  border-radius: 2px !important;
+  border: 1px solid color-mix(in srgb, var(--color-secondary) 35%, transparent) !important;
+  background: var(--ui-surface) !important;
+  outline: none !important;
+}
+
+/* Transport dock buttons: crisp tactical bevels */
+.kasync-panel-buttons button,
+.kasync-effect-options button {
+  border-radius: 2px !important;
+  border-color: color-mix(in srgb, var(--color-secondary) 22%, var(--ui-border));
+  background: rgba(255, 255, 255, 0.02);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.kasync-panel-buttons button[aria-expanded="true"],
+.kasync-effect-options button[aria-pressed="true"] {
+  border-color: var(--color-secondary);
+  background: color-mix(in srgb, var(--color-secondary) 16%, transparent);
+  box-shadow: inset 0 0 10px color-mix(in srgb, var(--color-secondary) 20%, transparent);
+}
+
+/* Sharp HUD status pill inside the performance strip */
+.kasync-performance-status {
+  border-radius: 2px !important;
+  border-color: color-mix(in srgb, var(--feedback-color) 45%, transparent);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
