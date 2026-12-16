@@ -252,7 +252,7 @@ export function Visualizer() {
       }
 
       // ── Octave labels (holographic) ──
-      ctx.font = 'bold 6px "Space Mono", monospace';
+      ctx.font = 'bold 6px "JetBrains Mono", monospace';
       ctx.textAlign = 'left';
       OCTAVES.forEach((oct, oi) => {
         ctx.fillStyle = 'rgba(0,240,255,0.35)';
