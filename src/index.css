@@ -1496,24 +1496,26 @@ textarea:focus-visible,
     transform-origin: top left;
   }
 
-  /* Sleek top-right Telemetry piano aligned cleanly with the top band */
+  /* Sleek top-right Telemetry piano aligned to the EXACT width of the right Sound Engine rail */
   .kasync-visualizer {
-    top: 0.75rem !important;
+    top: 1rem !important;
     right: var(--kasync-edge, 1.5rem) !important;
+    width: var(--kasync-panel-width, 11rem) !important;
   }
 
-  /* Unified Top Command Strip: [Track + Camera] · [Theme] · [Project] all aligned at top: 1.15rem */
+  /* Unified Top Command Strip: [Track + Camera] · [Theme] · [Project] — clean 8px gaps */
   .kasync-session-trigger {
     top: 1.15rem !important;
-    right: calc(var(--kasync-edge, 1.5rem) + 16rem) !important;
+    right: calc(var(--kasync-edge, 1.5rem) + var(--kasync-panel-width, 11rem) + 0.75rem) !important;
     height: 28px;
+    padding-inline: 12px;
     display: inline-flex;
     align-items: center;
   }
 
   .kasync-theme-switcher {
     top: 1.15rem !important;
-    right: calc(var(--kasync-edge, 1.5rem) + 21.5rem) !important;
+    right: calc(var(--kasync-edge, 1.5rem) + var(--kasync-panel-width, 11rem) + 5.75rem) !important;
   }
 
   .kasync-theme-trigger {
@@ -1521,12 +1523,12 @@ textarea:focus-visible,
     border-radius: 6px;
   }
 
-  /* Move Track & Camera dock up into the unified Top Command Bar (clears bottom-left!) */
+  /* Track & Camera dock cleanly aligned to the left of Theme with matching height */
   .kasync-camera-controls {
     top: 1.15rem !important;
     bottom: auto !important;
     left: auto !important;
-    right: calc(var(--kasync-edge, 1.5rem) + 29.25rem) !important;
+    right: calc(var(--kasync-edge, 1.5rem) + var(--kasync-panel-width, 11rem) + 13.25rem) !important;
     height: 28px;
     padding: 0 8px !important;
     border-radius: 6px !important;
@@ -1538,14 +1540,14 @@ textarea:focus-visible,
     top: 3.75rem;
     bottom: auto;
     left: auto;
-    right: calc(var(--kasync-edge, 1.5rem) + 16rem);
+    right: calc(var(--kasync-edge, 1.5rem) + var(--kasync-panel-width, 11rem) + 0.75rem);
     max-height: calc(100vh - 5rem);
   }
 
   /* Symmetrical Left Mixer & Right 7-Instrument Rail starting at the exact same height */
   .kasync-mixer,
   .kasync-instruments {
-    top: 5.5rem !important;
+    top: 6rem !important;
   }
 
   /* Compact 7-instrument cards so all 7 fit cleanly without cramped scrolling */
@@ -1558,19 +1560,25 @@ textarea:focus-visible,
     min-height: 52px !important;
   }
 
-  /* Crisp non-overlapping Open Palm micro-captions seated cleanly above the wheel knobs */
+  /* Crisp, tight-fitting Open Palm badges centered cleanly above each wheel (zero dead space or overflow) */
   .kasync-ring-caption {
-    top: 4.35rem !important;
-    padding: 3px 10px !important;
-    border-radius: 999px !important;
-    width: auto !important;
-    max-width: 17rem;
+    top: 4.4rem !important;
+    min-height: 0 !important;
+    height: auto !important;
+    width: max-content !important;
+    max-width: min(26rem, 38vw) !important;
+    padding: 5px 12px !important;
+    border-radius: 8px !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
     white-space: nowrap;
   }
 
   .kasync-ring-caption strong {
     display: inline;
-    margin-right: 6px;
+    margin: 0;
   }
 
   .kasync-ring-caption span {
