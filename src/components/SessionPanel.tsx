@@ -91,8 +91,7 @@ export function SessionPanel() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="session-panel-title"
-          className="kasync-session-panel absolute right-6 top-20 z-[100] w-[min(23rem,calc(100vw-2rem))] border border-[var(--color-secondary)]/35 bg-[#060710]/95 p-5 text-white shadow-[0_0_35px_rgba(0,240,255,0.18)] backdrop-blur-2xl"
-          style={{ clipPath: 'polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)' }}
+          className="kasync-session-panel absolute right-6 top-16 z-[100] w-[min(23rem,calc(100vw-2rem))] rounded-xl border border-white/15 bg-[#070a12]/95 p-5 text-white shadow-[0_12px_36px_rgba(0,0,0,0.6)]"
         >
           <div className="mb-4 flex items-start justify-between">
             <div>

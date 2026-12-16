@@ -130,7 +130,7 @@ export function InstrumentPanel() {
                 "text-left transition-all duration-200 group",
                 isActive
                   ? "bg-black/80 instrument-card-active"
-                  : "bg-black/50 backdrop-blur-xl border-l-[var(--color-metal)] border-[var(--color-metal-dark)] hover:bg-black/70 hover:border-l-[var(--color-metal-light)]",
+                  : "bg-black/50 border-l-[var(--color-metal)] border-[var(--color-metal-dark)] hover:bg-black/70 hover:border-l-[var(--color-metal-light)]",
               ].join(" ")}
               style={
                 isActive

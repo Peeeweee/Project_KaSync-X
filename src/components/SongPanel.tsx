@@ -437,13 +437,13 @@ export function SongPanel() {
     <>
       {/* Backdrop */}
       <div
-        className="absolute inset-0 z-40 bg-black/50 backdrop-blur-sm"
+        className="absolute inset-0 z-[90] bg-black/60"
         onClick={toggleSongPanel}
       />
 
       {/* Panel */}
       <div
-        className="kasync-song-panel absolute z-50 right-0 top-0 h-full flex flex-col"
+        className="kasync-song-panel absolute z-[95] right-0 top-0 h-full flex flex-col"
         role="dialog"
         aria-modal="true"
         aria-label="Song Architect"

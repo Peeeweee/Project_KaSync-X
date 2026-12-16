@@ -28,7 +28,7 @@ export function CenterReadout() {
         )}
 
         {/* Main Core */}
-        <div className="absolute inset-2.5 rounded-full bg-black/80 backdrop-blur-xl shadow-[0_0_15px_rgba(157,78,221,0.3)] border border-[var(--color-metal)] flex items-center justify-center overflow-hidden">
+        <div className="absolute inset-2.5 rounded-full bg-black/85 shadow-[0_0_15px_rgba(157,78,221,0.3)] border border-[var(--color-metal)] flex items-center justify-center overflow-hidden">
            <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(157,78,221,0.25)_0%,transparent_70%)]"></div>
            <div className="kasync-core-state-fill absolute inset-0" />
         </div>
