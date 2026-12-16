@@ -86,16 +86,25 @@ function LiveGestureStatus() {
       if (fresh > 0) setTapCount(count => count + fresh);
     });
   }, []);
-  return <div className="space-y-1 rounded border border-white/15 p-3 text-[10px] text-white/70" aria-label="Live gesture recognition">
-    <p className="font-mono text-[var(--color-secondary)]">{pose}</p>
-    <p>Close below {attack.toFixed(2)} · release at {release.toFixed(2)}</p>
-    <p>Detected play onsets (all hands): {tapCount}</p>
-    <p>Audio request: {requestedNotes || 'released'}</p>
+  return <div className="space-y-1 rounded-lg border border-white/10 bg-white/[0.025] px-3 py-2 text-[9.5px] leading-snug text-white/70" aria-label="Live gesture recognition">
+    <p className="font-mono text-[var(--color-secondary)] truncate">{pose}</p>
+    <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-white/55">
+      <span>Close below {attack.toFixed(2)} · release at {release.toFixed(2)}</span>
+      <span>Detected play onsets (all hands): {tapCount}</span>
+    </div>
+    <p>Audio request: <span className="text-white/90">{requestedNotes || 'released'}</span></p>
     <LiveAudioStatus />
-    <p>Last stop: {lastRelease ? `${lastRelease.reason} · ${Math.round(lastRelease.heldMs)} ms after attack` : 'none'}</p>
-    <p>Finger keys: {fingerKeys}</p>
-    <p className="text-white/45">Close thumb/index to play. Keep the pinch closed: bend middle, ring, or little finger down to cut the sound. Hold it down to stay silent. Lift it back up to play the selected chord again. Quick down/up motions make short cuts; hold up for longer notes.</p>
-    <p className="text-white/45">Move between notes while holding the pinch. Forward/back movement does not articulate. Opening the pinch always stops. If multiple fingers are down, sound resumes when the last one lifts.</p>
+    <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-white/50">
+      <span>Last stop: {lastRelease ? `${lastRelease.reason} · ${Math.round(lastRelease.heldMs)} ms after attack` : 'none'}</span>
+      <span>Finger keys: {fingerKeys}</span>
+    </div>
+    <details className="pt-1 text-white/45">
+      <summary className="cursor-pointer select-none font-mono text-[9px] uppercase tracking-wider text-white/55 hover:text-white">
+        Gesture guide
+      </summary>
+      <p className="mt-1">Close thumb/index to play. Keep the pinch closed: bend middle, ring, or little finger down to cut the sound. Lift it back up to play the selected chord again.</p>
+      <p className="mt-1">Move between notes while holding the pinch. Opening the pinch always stops. If multiple fingers are down, sound resumes when the last one lifts.</p>
+    </details>
   </div>;
 }
 
@@ -196,7 +205,7 @@ function TrackingSettingsContent() {
           ref={closeButtonRef}
           aria-label="Close tracking settings"
           onClick={() => settings.setPanelOpen(false)}
-          className="shrink-0 rounded border border-white/15 px-2 py-1 text-lg leading-none text-white/70 hover:text-white focus-visible:outline-2 focus-visible:outline-[var(--color-secondary)]"
+          className="shrink-0 h-7 w-7 flex items-center justify-center rounded-full border border-white/15 text-base leading-none text-white/70 hover:border-[var(--color-secondary)] hover:text-white focus-visible:outline-1 focus-visible:outline-[var(--color-secondary)]"
         >
           ×
         </button>

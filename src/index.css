@@ -1828,11 +1828,12 @@ textarea:focus-visible,
 }
 
 .kasync-tracking-live {
-  background: rgba(255, 255, 255, 0.02);
+  background: transparent;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  padding: 0.65rem 1rem !important;
-  max-height: 11.5rem !important;
-  font-size: 10px;
+  padding: 0.5rem 0.9rem !important;
+  max-height: none !important;
+  overflow: visible !important;
+  font-size: 9.5px;
 }
 
 .kasync-tracking-content {
