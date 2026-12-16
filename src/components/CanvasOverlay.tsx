@@ -114,7 +114,8 @@ export function CanvasOverlay() {
           FINGERTIPS.forEach(({ idx, color, radius }) => {
             const tip = hand.landmarks[idx];
             if (!tip) return;
-            const sc = screenLandmarks[idx];
+            // Draw the primary violet pointer at the exact wheel coordinate (indexTipPosition, which tracks palm in Palm Center mode)
+            const sc = idx === 8 ? hand.indexTipPosition : screenLandmarks[idx];
             const tx = sc.x * canvas.width;
             const ty = sc.y * canvas.height;
 

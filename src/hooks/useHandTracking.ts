@@ -150,15 +150,9 @@ export function useHandTracking(videoRef: RefObject<HTMLVideoElement | null>, de
       gestures.isPinching = stablePinching;
       gestures.pinchStrength = classified.id === 'custom_pinch' ? Math.max(rawGesture.pinchStrength, 0.85) : rawGesture.pinchStrength;
       gestures.pinchDistance = rawGesture.pinchDistance;
-      // Pointer Anchor: prevents stretched upright fingers (e.g. hidden-index OK sign) from pulling the wheel cursor away.
-      const pointerAnchor = settings.pointerAnchor ?? 'auto';
-      const usePalmAnchor = pointerAnchor === 'palm'
-        || (pointerAnchor === 'auto' && stablePinching && (
-          classified.id === 'ok_pinch'
-          || classified.id === 'custom_pinch'
-          || rawGesture.pinchDistance > settings.pinchReleaseThreshold
-        ));
-      if (usePalmAnchor) {
+      // Pointer Anchor: only switch to palm center when explicitly chosen (never teleport mid-pinch!).
+      const pointerAnchor = settings.pointerAnchor ?? 'index';
+      if (pointerAnchor === 'palm') {
         gestures.indexTipPosition = {
           x: gestures.palmPosition.x,
           y: gestures.palmPosition.y,
@@ -343,9 +337,9 @@ export function useHandTracking(videoRef: RefObject<HTMLVideoElement | null>, de
             baseOptions: { modelAssetPath: '/hand_landmarker.task', delegate: 'GPU' },
             runningMode: 'VIDEO',
             numHands: 2,
-            minHandDetectionConfidence: 0.42,
-            minHandPresenceConfidence: 0.35,
-            minTrackingConfidence: 0.32,
+            minHandDetectionConfidence: 0.55,
+            minHandPresenceConfidence: 0.5,
+            minTrackingConfidence: 0.5,
           });
           backend = 'main-gpu';
         } catch {
@@ -353,9 +347,9 @@ export function useHandTracking(videoRef: RefObject<HTMLVideoElement | null>, de
             baseOptions: { modelAssetPath: '/hand_landmarker.task', delegate: 'CPU' },
             runningMode: 'VIDEO',
             numHands: 2,
-            minHandDetectionConfidence: 0.42,
-            minHandPresenceConfidence: 0.35,
-            minTrackingConfidence: 0.32,
+            minHandDetectionConfidence: 0.55,
+            minHandPresenceConfidence: 0.5,
+            minTrackingConfidence: 0.5,
           });
           backend = 'main-cpu';
         }

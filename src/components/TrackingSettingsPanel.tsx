@@ -349,13 +349,12 @@ function TrackingSettingsContent() {
           <span className="mb-1.5 block">Wheel pointer anchor</span>
           <WakandanSelect
             aria-label="Wheel pointer anchor"
-            value={settings.pointerAnchor ?? 'auto'}
+            value={settings.pointerAnchor ?? 'index'}
             onChange={(event) => settings.setPreference('pointerAnchor', event.target.value as 'auto' | 'palm' | 'index')}
             className="w-full text-[10px]"
           >
-            <option value="auto" className="bg-[#070912] normal-case">Auto · Palm center on OK / custom pinch</option>
-            <option value="palm" className="bg-[#070912] normal-case">Palm center · ignores stretched fingers</option>
-            <option value="index" className="bg-[#070912] normal-case">Index fingertip · classic laser pointer</option>
+            <option value="index" className="bg-[#070912] normal-case">Index fingertip · exact cursor (default)</option>
+            <option value="palm" className="bg-[#070912] normal-case">Palm center · steady cursor (ignores stretched fingers)</option>
           </WakandanSelect>
         </label>
 
