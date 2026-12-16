@@ -1560,9 +1560,9 @@ textarea:focus-visible,
     min-height: 52px !important;
   }
 
-  /* Crisp, tight-fitting Open Palm badges centered cleanly above each wheel (zero dead space or overflow) */
+  /* Crisp, tight-fitting Open Palm badges anchored neatly 12px above each wheel's outer ring */
   .kasync-ring-caption {
-    top: 4.4rem !important;
+    top: max(4rem, calc(var(--kasync-stage-y) - var(--kasync-wheel-size) * 0.55 - 2.35rem)) !important;
     min-height: 0 !important;
     height: auto !important;
     width: max-content !important;
