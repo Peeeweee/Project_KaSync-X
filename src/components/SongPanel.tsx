@@ -442,78 +442,89 @@ export function SongPanel() {
       />
 
       {/* Panel */}
+      {/* Slide-out Drawer */}
       <div
         className="kasync-song-panel absolute z-[95] right-0 top-0 h-full flex flex-col"
         role="dialog"
         aria-modal="true"
         aria-label="Song Architect"
         style={{
-          width: '420px',
-          background: 'rgba(6, 7, 16, 0.97)',
-          backdropFilter: 'blur(24px)',
+          width: 'min(390px, 100vw)',
+          background: 'rgba(7, 10, 18, 0.97)',
           borderLeft: '1px solid rgba(255, 255, 255, 0.1)',
-          boxShadow: '-20px 0 60px rgba(0,0,0,0.6)',
+          boxShadow: '-16px 0 48px rgba(0, 0, 0, 0.65)',
         }}
       >
         {/* Header */}
         <div
           className="flex items-center justify-between px-5 py-4"
-          style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}
+          style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}
         >
           <div>
-            <h2 className="text-sm font-bold tracking-[0.3em] text-white uppercase">
-              ♪ Song Architect
+            <h2 className="font-display text-sm font-bold tracking-[0.26em] text-white uppercase">
+              Song Architect
             </h2>
-            <p className="text-[10px] text-[#6E7C9C] mt-0.5 tracking-wider">
-              Build your chord roadmap
+            <p className="font-mono text-[9px] text-[var(--ui-muted)] mt-0.5 tracking-wider uppercase">
+              Chord roadmap · {songs.length} {songs.length === 1 ? 'song' : 'songs'}
             </p>
           </div>
-          <button
-            onClick={toggleSongPanel}
-            aria-label="Close Song Architect"
-            className="w-8 h-8 rounded-full border border-white/10 flex items-center justify-center text-[#6E7C9C] hover:text-white hover:border-white/30 transition-all text-sm"
-          >
-            ×
-          </button>
+          <div className="flex items-center gap-2">
+            {activeTab === 'library' && (
+              <button
+                type="button"
+                onClick={startNew}
+                className="rounded-full border border-[var(--color-secondary)]/45 bg-[var(--color-secondary)]/12 px-3 py-1 font-display text-[10px] font-bold uppercase tracking-widest text-[var(--color-secondary)] hover:bg-[var(--color-secondary)]/22 transition-colors"
+              >
+                + New
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={toggleSongPanel}
+              aria-label="Close Song Architect"
+              className="w-7 h-7 rounded-full border border-white/12 flex items-center justify-center text-white/60 hover:text-white hover:border-[var(--color-secondary)] transition-colors text-base leading-none"
+            >
+              ×
+            </button>
+          </div>
         </div>
 
-        {/* Tabs */}
-        <div className="flex" style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
-          {(['library', 'editor', 'wizard'] as const).map(tab => (
-            <button
-              key={tab}
-              onClick={() => {
-                if (tab === 'editor' && !draft) startNew();
-                else setActiveTab(tab);
-              }}
-              className={`flex-1 py-3 text-[10px] font-bold tracking-[0.25em] uppercase transition-all ${
-                activeTab === tab
-                  ? 'text-[var(--color-primary)] border-b-2 border-[var(--color-primary)]'
-                  : 'text-[#6E7C9C] hover:text-white'
-              }`}
-            >
-              {tab === 'library' ? '📚 Library' : tab === 'editor' ? '✏️ Editor' : '✨ Wizard'}
-            </button>
-          ))}
+        {/* Segmented Pill Tabs */}
+        <div className="px-5 pt-3 pb-2">
+          <div className="flex gap-1 rounded-full border border-white/8 bg-white/[0.03] p-1">
+            {(['library', 'editor', 'wizard'] as const).map(tab => (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => {
+                  if (tab === 'editor' && !draft) startNew();
+                  else setActiveTab(tab);
+                }}
+                className={`flex-1 rounded-full py-1.5 font-display text-[10px] font-bold tracking-[0.2em] uppercase transition-all ${
+                  activeTab === tab
+                    ? 'bg-[var(--color-secondary)]/16 text-[var(--color-secondary)] border border-[var(--color-secondary)]/45'
+                    : 'border border-transparent text-white/50 hover:text-white/90'
+                }`}
+              >
+                {tab}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Scrollable body */}
-        <div className="flex-1 overflow-y-auto px-5 py-4 flex flex-col gap-4">
+        <div
+          className="flex-1 overflow-y-auto px-5 py-3 flex flex-col gap-2.5"
+          style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(255,255,255,0.16) transparent' }}
+        >
 
           {/* ── LIBRARY TAB ──────────────────────────────────────────────── */}
           {activeTab === 'library' && (
             <>
-              <button
-                onClick={startNew}
-                className="w-full py-3 rounded-xl border border-dashed border-[var(--color-primary)]/40 text-[11px] font-bold tracking-widest text-[var(--color-primary)] hover:bg-[var(--color-primary)]/10 transition-all uppercase"
-              >
-                + New Song
-              </button>
-
               {songs.length === 0 && (
-                <div className="text-center py-10 text-[#6E7C9C] text-xs">
-                  <p className="text-2xl mb-3">🎵</p>
-                  <p>No songs yet. Create your first one!</p>
+                <div className="text-center py-12 text-white/50 text-xs">
+                  <p className="font-mono text-[10px] uppercase tracking-widest mb-2">Library Empty</p>
+                  <p>Click <strong className="text-[var(--color-secondary)]">+ New</strong> to create your first chord roadmap.</p>
                 </div>
               )}
 
@@ -522,62 +533,77 @@ export function SongPanel() {
                 return (
                   <div
                     key={song.id}
-                    className="rounded-xl border p-4 transition-all"
+                    className="group rounded-xl px-3.5 py-3 transition-all"
                     style={{
-                      borderColor: isActive ? 'var(--color-secondary)' : 'rgba(255,255,255,0.07)',
-                      background: isActive ? 'color-mix(in srgb, var(--color-secondary) 10%, transparent)' : 'rgba(255,255,255,0.02)',
-                      boxShadow: 'none',
+                      background: isActive ? 'rgba(255, 255, 255, 0.055)' : 'rgba(255, 255, 255, 0.02)',
+                      border: isActive
+                        ? '1px solid color-mix(in srgb, var(--color-secondary) 40%, transparent)'
+                        : '1px solid rgba(255, 255, 255, 0.06)',
+                      borderLeft: isActive
+                        ? '2.5px solid var(--color-secondary)'
+                        : '2.5px solid transparent',
                     }}
                   >
                     {/* Song header */}
-                    <div className="flex items-start justify-between mb-3">
-                      <div>
-                        <p className="text-sm font-bold text-white">{song.name || 'Untitled'}</p>
+                    <div className="flex items-start justify-between gap-2 mb-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <p className="text-sm font-semibold text-white truncate">{song.name || 'Untitled'}</p>
+                          {isActive && (
+                            <span className="shrink-0 rounded-full bg-[var(--color-secondary)]/16 px-2 py-0.5 font-mono text-[8px] font-bold uppercase tracking-wider text-[var(--color-secondary)]">
+                              Active
+                            </span>
+                          )}
+                        </div>
                         {song.artist && (
-                          <p className="text-[10px] text-[#6E7C9C] mt-0.5">{song.artist}</p>
+                          <p className="text-[11px] text-white/45 truncate mt-0.5">{song.artist}</p>
                         )}
                       </div>
-                      <span className="text-[9px] text-[#6E7C9C] px-2 py-1 rounded border border-white/10">
+                      <span className="shrink-0 font-mono text-[10px] text-white/65 px-2 py-0.5 rounded-md border border-white/10 bg-black/30">
                         {song.defaultKey}
                       </span>
                     </div>
 
                     {/* Section color strip */}
-                    <div className="flex gap-1 mb-3">
+                    <div className="flex gap-1 mb-2.5">
                       {song.sections.map(sec => (
                         <div
                           key={sec.id}
                           title={sec.name}
-                          className="flex-1 h-1.5 rounded-full"
-                          style={{ background: sec.colorTag, opacity: 0.8 }}
+                          className="flex-1 h-1 rounded-full"
+                          style={{ background: sec.colorTag, opacity: 0.85 }}
                         />
                       ))}
                     </div>
 
-                    <div className="flex gap-2">
+                    <div className="flex items-center gap-1.5">
                       <button
+                        type="button"
                         onClick={() => { setActiveSong(song.id); toggleSongPanel(); }}
-                        className={`flex-1 py-1.5 rounded-lg text-[10px] font-bold tracking-wider transition-all ${
+                        className={`flex-1 py-1 rounded-full font-display text-[10px] font-bold uppercase tracking-widest transition-colors ${
                           isActive
-                            ? 'bg-[var(--color-primary)]/20 text-[var(--color-primary)] border border-[var(--color-primary)]/40'
-                            : 'border border-white/10 text-[#6E7C9C] hover:text-white hover:border-white/30'
+                            ? 'bg-[var(--color-secondary)]/16 text-[var(--color-secondary)] border border-[var(--color-secondary)]/45'
+                            : 'bg-white/[0.04] text-white/70 border border-white/10 hover:text-white hover:border-[var(--color-secondary)]/45'
                         }`}
                       >
-                        {isActive ? '✓ Active' : 'Load'}
+                        {isActive ? 'Playing' : 'Load'}
                       </button>
                       <button
+                        type="button"
                         onClick={() => startEdit(song)}
-                        className="px-3 py-1.5 rounded-lg text-[10px] border border-white/10 text-[#6E7C9C] hover:text-white hover:border-white/30 transition-all"
+                        className="px-3 py-1 rounded-full font-display text-[10px] font-semibold uppercase tracking-wider border border-white/10 text-white/55 hover:text-white hover:border-white/30 transition-colors"
                       >
                         Edit
                       </button>
                       <button
+                        type="button"
+                        aria-label={`Delete ${song.name || 'song'}`}
                         onClick={() => {
                           if (window.confirm(`Delete "${song.name}"?`)) deleteSong(song.id);
                         }}
-                        className="px-3 py-1.5 rounded-lg text-[10px] border border-white/10 text-[#6E7C9C] hover:text-[#FF4D6D] hover:border-[#FF4D6D]/40 transition-all"
+                        className="w-7 h-6 rounded-full flex items-center justify-center text-[10px] border border-white/10 text-white/40 hover:text-[#FF4D6D] hover:border-[#FF4D6D]/45 transition-colors"
                       >
-                        ✕
+                        ×
                       </button>
                     </div>
                   </div>
