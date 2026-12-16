@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useHandStore } from '../store/handState';
 import { useMusicStore } from '../store/musicState';
 import { calibratePinchThresholds } from '../tracking/pinchSettings';
+import { clearCustomPose, getCustomPose, trainCustomPose } from '../tracking/gestureClassifier';
 import {
   useTrackingSettingsStore,
   type TrackingQuality,
@@ -131,9 +132,62 @@ function TrackingSettingsContent() {
     };
   }, []);
   const livePinchDistance = useHandStore((state) => state.smoothedHands[0]?.pinchDistance ?? null);
+  const liveGestureLabel = useHandStore((state) => state.smoothedHands[0]?.gestureLabel ?? 'NO HAND');
   const [openDistance, setOpenDistance] = useState<number | null>(null);
   const calibrationHand = useRef<string | null>(null);
   const [calibrationMessage, setCalibrationMessage] = useState('Show one open hand, then capture.');
+  const [hasCustomPinch, setHasCustomPinch] = useState(() => !!getCustomPose('custom_pinch'));
+  const [isTrainingPose, setIsTrainingPose] = useState(false);
+  const [poseStatus, setPoseStatus] = useState(() =>
+    getCustomPose('custom_pinch')
+      ? 'Custom pinch pose trained & active.'
+      : 'Hold your exact OK / pinch pose and click Train to teach the model your hand.',
+  );
+
+  const startCustomPinchTraining = () => {
+    if (isTrainingPose) return;
+    setIsTrainingPose(true);
+    setPoseStatus('Hold your pinch pose steady (capturing 12 frames)...');
+    const frames: import('@mediapipe/tasks-vision').Landmark[][] = [];
+    let lastAspect = 1;
+    const unsub = useHandStore.subscribe((state) => {
+      const hand = state.rawHands[0] ?? state.smoothedHands[0];
+      if (!hand?.landmarks?.length) return;
+      frames.push(hand.landmarks);
+      if (hand.imageYScale) lastAspect = hand.imageYScale;
+      if (frames.length >= 12) {
+        unsub();
+        window.clearTimeout(timeoutId);
+        const saved = trainCustomPose('custom_pinch', frames, lastAspect);
+        setIsTrainingPose(false);
+        if (saved) {
+          setHasCustomPinch(true);
+          setPoseStatus(`Trained on ${saved.sampleCount} frames! Your custom pose now locks pinch & cursor.`);
+        } else {
+          setPoseStatus('Could not train pose. Hold one hand clearly in view and try again.');
+        }
+      }
+    });
+    const timeoutId = window.setTimeout(() => {
+      unsub();
+      setIsTrainingPose(false);
+      if (frames.length >= 4) {
+        const saved = trainCustomPose('custom_pinch', frames, lastAspect);
+        if (saved) {
+          setHasCustomPinch(true);
+          setPoseStatus(`Trained on ${saved.sampleCount} frames! Your custom pose is active.`);
+          return;
+        }
+      }
+      setPoseStatus('No steady hand detected. Hold your pose inside the camera and retry.');
+    }, 2500);
+  };
+
+  const resetCustomPinch = () => {
+    clearCustomPose('custom_pinch');
+    setHasCustomPinch(false);
+    setPoseStatus('Custom pose cleared. Using built-in OK-sign & pinch recognition.');
+  };
 
   const captureOpen = () => {
     const hands = useHandStore.getState().smoothedHands;
@@ -334,6 +388,32 @@ function TrackingSettingsContent() {
             </button>
             <button type="button" onClick={capturePinch} className="border border-[var(--color-primary)]/50 px-2 py-2 text-[9px] uppercase tracking-wider text-[var(--color-primary-glow)] hover:bg-[var(--color-primary)]/15">
               2 · Pinch
+            </button>
+          </div>
+        </div>
+
+        <div className="space-y-2 border-t border-white/10 pt-3">
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--color-secondary)]">Custom Gesture Trainer</span>
+            <span className="font-mono text-[9px] text-white/70">{liveGestureLabel}</span>
+          </div>
+          <p className="min-h-7 text-[9px] leading-relaxed tracking-wide text-white/55">{poseStatus}</p>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={startCustomPinchTraining}
+              disabled={isTrainingPose}
+              className="border border-[var(--color-secondary)]/50 px-2 py-2 text-[9px] uppercase tracking-wider text-[var(--color-secondary)] hover:bg-[var(--color-secondary)]/15 disabled:opacity-50"
+            >
+              {isTrainingPose ? 'Training...' : 'Train My Pinch'}
+            </button>
+            <button
+              type="button"
+              onClick={resetCustomPinch}
+              disabled={!hasCustomPinch || isTrainingPose}
+              className="border border-white/15 px-2 py-2 text-[9px] uppercase tracking-wider text-white/60 hover:border-white/40 hover:text-white disabled:opacity-40"
+            >
+              Clear Custom
             </button>
           </div>
         </div>
