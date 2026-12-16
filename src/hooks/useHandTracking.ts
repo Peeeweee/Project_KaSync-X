@@ -10,6 +10,7 @@ import { usePerformanceStore } from '../diagnostics/performanceState';
 import { MainInferenceFrame, captureInferenceBitmap } from '../tracking/inferenceFrame';
 import { OneEuroHandFilter } from '../tracking/oneEuroFilter';
 import { computeGestures } from '../tracking/gestureRecognizer';
+import { classifyHandGesture } from '../tracking/gestureClassifier';
 import { HandGestureMemory, handRecoveryMs } from '../tracking/handRecovery';
 import { measureFingerCurls } from '../tracking/fingerArticulation';
 import { estimateHandPressPose } from '../tracking/handPressPose';
@@ -116,10 +117,19 @@ export function useHandTracking(videoRef: RefObject<HTMLVideoElement | null>, de
         pinchReleaseThreshold: settings.pinchReleaseThreshold,
         mirrored: settings.mirrorCamera,
       });
+      // Stage 4 Gesture Classifier: matches built-in Fingerpose poses (OK Pinch, Open Palm, Fist, Peace, Rock On)
+      // AND the user's trained custom pinch pose (if recorded in the TRACK panel).
+      const classified = classifyHandGesture(
+        rawLandmarks[index],
+        rawGesture.imageYScale,
+        rawGesture.pinchDistance,
+        settings.pinchReleaseThreshold,
+      );
+      const rawPinching = rawGesture.isPinching || classified.id === 'custom_pinch';
       // Suppress 1-2 frame borderline pinch dropouts caused by webcam angle/depth jitter or backlighting.
       // Wide intentional openings (> release + 0.14) and all attacks remain immediate (0-frame lag).
-      let stablePinching = rawGesture.isPinching;
-      if (session.previousPinching && !rawGesture.isPinching) {
+      let stablePinching = rawPinching;
+      if (session.previousPinching && !rawPinching) {
         const isBorderline = rawGesture.pinchDistance <= settings.pinchReleaseThreshold + 0.14;
         if (isBorderline && session.pinchReleaseStreak < 2) {
           session.pinchReleaseStreak += 1;
@@ -138,8 +148,16 @@ export function useHandTracking(videoRef: RefObject<HTMLVideoElement | null>, de
         mirrored: settings.mirrorCamera,
       });
       gestures.isPinching = stablePinching;
-      gestures.pinchStrength = rawGesture.pinchStrength;
+      gestures.pinchStrength = classified.id === 'custom_pinch' ? Math.max(rawGesture.pinchStrength, 0.85) : rawGesture.pinchStrength;
       gestures.pinchDistance = rawGesture.pinchDistance;
+      // When pinching in a trained custom pose where a stretched finger might sit high above the wheel,
+      // blend the wheel pointer toward the palm/thumb center so the cursor stays inside the wheel.
+      if (classified.id === 'custom_pinch' && rawGesture.pinchDistance > settings.pinchReleaseThreshold) {
+        gestures.indexTipPosition = {
+          x: gestures.palmPosition.x,
+          y: gestures.palmPosition.y,
+        };
+      }
       session.previousPinching = stablePinching;
       rawGestures.push(rawGesture);
       gestures.isPointPressed = session.point.update({ ...rawGesture, isPinching: gestures.isPinching });
@@ -159,6 +177,7 @@ export function useHandTracking(videoRef: RefObject<HTMLVideoElement | null>, de
       gestures.isTriggerActive = press.isKeyDown || gestures.isPointPressed;
       gestures.triggerVelocity = gestures.isPointPressed ? rawGesture.pointVelocity : gestures.pinchStrength;
       return { landmarks: handLandmarks, handedness, ...gestures, ...press, fingerCurls,
+        gestureId: classified.id, gestureLabel: classified.label,
         isKeyDown: press.isKeyDown || gestures.isPointPressed };
     });
 

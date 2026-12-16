@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { Landmark } from '@mediapipe/tasks-vision';
+import type { GestureId } from '../tracking/gestureClassifier';
 
 export type ScreenRole = 'left' | 'right';
 
@@ -9,6 +10,8 @@ export interface HandData {
   isPinching: boolean;
   pinchStrength: number;
   pinchDistance: number;
+  gestureId?: GestureId;
+  gestureLabel?: string;
   isPointPressed?: boolean;
   isKeyDown?: boolean;
   pressId?: number;

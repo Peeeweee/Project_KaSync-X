@@ -43,7 +43,14 @@ export function computeGestures(
   const palmWidth = distance3d(landmarks[5], landmarks[17], imageYScale);
   const palmLength = distance3d(landmarks[0], landmarks[9], imageYScale);
   const handScale = Math.max(palmWidth, palmLength * 1.5, 0.04);
-  const pinchDistance = pinchGapDistance(thumbTip, indexTip, imageYScale) / handScale;
+  // Check both thumb-to-indexTip AND (when tips are already near) thumb-to-indexDIP
+  // so an "OK" sign where the index tip tucks slightly behind the thumb still reads as closed.
+  const tipGap = pinchGapDistance(thumbTip, indexTip, imageYScale);
+  const indexDip = landmarks[7];
+  const dipGap = indexDip && tipGap < handScale * 0.52
+    ? pinchGapDistance(thumbTip, indexDip, imageYScale) * 1.08
+    : Infinity;
+  const pinchDistance = Math.min(tipGap, dipGap) / handScale;
 
   const { pinchThreshold, pinchReleaseThreshold } = normalizePinchThresholds(
     options.pinchThreshold, options.pinchReleaseThreshold,
