@@ -21,6 +21,10 @@ export function measureFingerCurls(image: Landmark[], aspect = 1, world?: Landma
   for(let i=0;i<3;i++) {
     const base=9+i*4, mcp=points[base], pip=points[base+1], tip=points[base+3];
     if (!validPoint(mcp) || !validPoint(pip) || !validPoint(tip)) continue;
+    // Ignore fingers whose tip is clipped at the left/right/top/bottom edge of the camera frame
+    // so MediaPipe edge hallucinations never fire false staccato cuts when playing on the sides.
+    const imgTip = image[base + 3];
+    if (imgTip && (imgTip.x < 0.02 || imgTip.x > 0.98 || imgTip.y < 0.02 || imgTip.y > 0.98)) continue;
     const ux=mcp.x-pip.x, uy=(mcp.y-pip.y)*yScale, uz=mcp.z-pip.z;
     const vx=tip.x-pip.x, vy=(tip.y-pip.y)*yScale, vz=tip.z-pip.z;
     const pipLength=Math.hypot(ux,uy,uz)*Math.hypot(vx,vy,vz);

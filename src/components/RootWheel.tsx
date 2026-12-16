@@ -129,7 +129,7 @@ export function RootWheel() {
       const scale = renderedSize / SIZE;
       const INNER_DEAD = INNER_RADIUS * scale;
       const maxOuterRadius = mode === 'Chord' ? BASS_RADIUS : ROOT_RADIUS;
-      const OUTER_DEAD = (maxOuterRadius + 12) * scale;
+      const OUTER_DEAD = (maxOuterRadius + 65) * scale;
 
       const isInActiveZone = dist >= INNER_DEAD && dist <= OUTER_DEAD;
 

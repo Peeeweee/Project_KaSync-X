@@ -183,7 +183,7 @@ function ChordWheel({
       const dist = Math.hypot(dx, dy);
 
       const scale = rect.width / SIZE;
-      if (dist < INNER_R * scale || dist > (OUTER_R + 14) * scale) {
+      if (dist < INNER_R * scale || dist > (OUTER_R + 90) * scale) {
         setHoveredIndex(null);
         prevHoveredRef.current = null;
         setMusicState(prev => prev.hoveredRoot === null && prev.hoveredQuality === null && prev.hoveredBass === null
@@ -194,7 +194,7 @@ function ChordWheel({
       }
 
       if (containerRef.current) {
-        const maxP = 20;
+        const maxP = 10;
         const px = Math.max(-maxP, Math.min(maxP, (dx / 200) * maxP));
         const py = Math.max(-maxP, Math.min(maxP, (dy / 200) * maxP));
         containerRef.current.style.transform = `translate(calc(-50% + ${px}px), calc(-50% + ${py}px))`;
@@ -377,7 +377,7 @@ function FxWheel() {
       const dist = Math.hypot(dx, dy);
 
       const scale = rect.width / SIZE;
-      if (dist < INNER_R * scale || dist > (OUTER_R + 14) * scale) {
+      if (dist < INNER_R * scale || dist > (OUTER_R + 90) * scale) {
         setHoveredIndex(null);
         prevHoveredRef.current = null;
         setMusicState(prev => prev.hoveredEffect === null ? prev : { hoveredEffect: null });
@@ -386,7 +386,7 @@ function FxWheel() {
       }
 
       if (containerRef.current) {
-        const maxP = 20;
+        const maxP = 10;
         const px = Math.max(-maxP, Math.min(maxP, (dx / 200) * maxP));
         const py = Math.max(-maxP, Math.min(maxP, (dy / 200) * maxP));
         containerRef.current.style.transform = `translate(calc(-50% + ${px}px), calc(-50% + ${py}px))`;
