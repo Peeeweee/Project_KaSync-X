@@ -28,14 +28,14 @@ export function ThemeSwitcher() {
   }, [open]);
 
   return (
-    <div ref={wrapperRef} className="kasync-theme-switcher absolute top-6 z-[60] pointer-events-auto">
+    <div ref={wrapperRef} className="kasync-theme-switcher absolute top-5 z-[60] pointer-events-auto">
       <button
         type="button"
         onClick={() => setOpen(prev => !prev)}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={`Switch HUD theme (current: ${current.name})`}
-        className="kasync-theme-trigger flex items-center gap-1.5 rounded-sm px-2.5 py-1 font-display font-bold uppercase tracking-widest text-[var(--ui-text)] transition-all"
+        className="kasync-theme-trigger flex items-center gap-1.5 rounded-md px-2.5 py-1 font-display font-bold uppercase tracking-widest text-[var(--ui-text)] transition-all"
         style={{ fontSize: '10px', lineHeight: 1.2 }}
       >
         <span

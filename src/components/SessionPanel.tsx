@@ -80,7 +80,7 @@ export function SessionPanel() {
         onClick={() => setPanelOpen(!isPanelOpen)}
         aria-label="Open project and session controls"
         aria-expanded={isPanelOpen}
-        className="kasync-session-trigger absolute right-6 top-6 z-[39] rounded-l-full rounded-r-sm border border-[var(--color-secondary)]/30 bg-black/60 px-3 py-1 font-display font-bold text-[10px] uppercase tracking-widest text-[var(--color-secondary)] backdrop-blur-xl hover:bg-[var(--color-secondary)]/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-secondary)]"
+        className="kasync-session-trigger absolute right-6 top-5 z-[55] rounded-md border border-[var(--hud-hairline)] bg-[var(--ui-surface)] px-3 py-1 font-display font-bold text-[10px] uppercase tracking-widest text-[var(--color-secondary)] hover:border-[var(--color-secondary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-secondary)]"
         style={{ fontSize: '10px' }}
       >
         Project

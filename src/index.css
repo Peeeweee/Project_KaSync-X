@@ -1482,3 +1482,126 @@ textarea:focus-visible,
     right: 6.25rem !important;
   }
 }
+
+
+/* ───────────────────────────────────────────────────────────────────────────
+   Cockpit Layout Rearrangement (Unified Top Command Bar + Symmetrical Rails)
+   ─────────────────────────────────────────────────────────────────────────── */
+@media (min-width: 1101px) {
+  /* Compact top-left brand emblem aligned with the top command bar */
+  .kasync-logo {
+    top: 1rem !important;
+    left: var(--kasync-edge, 1.5rem) !important;
+    transform: scale(0.86);
+    transform-origin: top left;
+  }
+
+  /* Sleek top-right Telemetry piano aligned cleanly with the top band */
+  .kasync-visualizer {
+    top: 0.75rem !important;
+    right: var(--kasync-edge, 1.5rem) !important;
+  }
+
+  /* Unified Top Command Strip: [Track + Camera] · [Theme] · [Project] all aligned at top: 1.15rem */
+  .kasync-session-trigger {
+    top: 1.15rem !important;
+    right: calc(var(--kasync-edge, 1.5rem) + 16rem) !important;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .kasync-theme-switcher {
+    top: 1.15rem !important;
+    right: calc(var(--kasync-edge, 1.5rem) + 21.5rem) !important;
+  }
+
+  .kasync-theme-trigger {
+    height: 28px;
+    border-radius: 6px;
+  }
+
+  /* Move Track & Camera dock up into the unified Top Command Bar (clears bottom-left!) */
+  .kasync-camera-controls {
+    top: 1.15rem !important;
+    bottom: auto !important;
+    left: auto !important;
+    right: calc(var(--kasync-edge, 1.5rem) + 29.25rem) !important;
+    height: 28px;
+    padding: 0 8px !important;
+    border-radius: 6px !important;
+    opacity: 0.95 !important;
+  }
+
+  /* Tracking settings panel opens cleanly below the top command bar when clicked */
+  .kasync-tracking-panel {
+    top: 3.75rem;
+    bottom: auto;
+    left: auto;
+    right: calc(var(--kasync-edge, 1.5rem) + 16rem);
+    max-height: calc(100vh - 5rem);
+  }
+
+  /* Symmetrical Left Mixer & Right 7-Instrument Rail starting at the exact same height */
+  .kasync-mixer,
+  .kasync-instruments {
+    top: 5.5rem !important;
+  }
+
+  /* Compact 7-instrument cards so all 7 fit cleanly without cramped scrolling */
+  .kasync-instrument-card {
+    min-height: 44px !important;
+    padding-block: 4px !important;
+  }
+
+  .kasync-instruments .kasync-rail-heading {
+    min-height: 52px !important;
+  }
+
+  /* Crisp non-overlapping Open Palm micro-captions seated cleanly above the wheel knobs */
+  .kasync-ring-caption {
+    top: 4.35rem !important;
+    padding: 3px 10px !important;
+    border-radius: 999px !important;
+    width: auto !important;
+    max-width: 17rem;
+    white-space: nowrap;
+  }
+
+  .kasync-ring-caption strong {
+    display: inline;
+    margin-right: 6px;
+  }
+
+  .kasync-ring-caption span {
+    display: inline;
+    opacity: 0.78;
+  }
+
+  /* Center twin wheels slightly below the captions with generous clearance above the dock */
+  .kasync-app {
+    --kasync-stage-y: 50%;
+    --kasync-wheel-size: min(
+      58vh,
+      41vw,
+      34rem,
+      calc((var(--kasync-available-space) - 0.5rem) / 1.1),
+      calc((100vh - 18.5rem) / 1.1)
+    );
+  }
+
+  .kasync-app:has(.kasync-song-hud) {
+    --kasync-stage-y: 54%;
+    --kasync-wheel-size: min(
+      52vh,
+      40vw,
+      31rem,
+      calc((var(--kasync-available-space) - 0.5rem) / 1.1),
+      calc((100vh - 21.5rem) / 1.1)
+    );
+  }
+
+  .kasync-app:has(.kasync-song-hud) .kasync-ring-caption {
+    top: 8.25rem !important;
+  }
+}
