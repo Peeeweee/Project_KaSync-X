@@ -1609,18 +1609,18 @@ textarea:focus-visible,
   }
 
   .kasync-app:has(.kasync-song-hud) {
-    --kasync-stage-y: 53%;
+    --kasync-stage-y: 57%;
     --kasync-wheel-size: min(
-      56vh,
-      42vw,
-      34rem,
+      52vh,
+      40vw,
+      32rem,
       calc((var(--kasync-available-space) - 0.5rem) / 1.1),
-      calc((100vh - 20rem) / 1.1)
+      calc((100vh - 22rem) / 1.1)
     );
   }
 
   .kasync-app:has(.kasync-song-hud) .kasync-ring-caption {
-    top: 8.25rem !important;
+    top: max(9.65rem, calc(var(--kasync-stage-y) - var(--kasync-wheel-size) * 0.55 - 2.15rem)) !important;
   }
 }
 
@@ -1712,8 +1712,62 @@ textarea:focus-visible,
   box-shadow: none !important;
 }
 
+/* Direction C Minimal Stage styling for Song Mode HUD (compact, cohesive, zero overlap) */
+.kasync-song-hud {
+  top: 4rem !important;
+  gap: 5px !important;
+  width: min(44rem, calc(100vw - 2 * var(--kasync-panel-width, 10.25rem) - 4rem)) !important;
+}
+
+.kasync-song-console {
+  padding: 5px 12px !important;
+  border-radius: 999px !important;
+  background: rgba(6, 9, 16, 0.68) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+.kasync-song-badge {
+  border-radius: 999px !important;
+  background: color-mix(in srgb, var(--color-secondary) 14%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--color-secondary) 35%, transparent) !important;
+  color: var(--color-secondary) !important;
+}
+
+.kasync-song-edit {
+  min-height: 26px !important;
+  padding: 3px 12px !important;
+  border-radius: 999px !important;
+}
+
+.kasync-song-sections {
+  padding: 4px !important;
+  gap: 4px !important;
+  border-radius: 999px !important;
+  background: rgba(6, 9, 16, 0.6) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+}
+
+.kasync-song-section {
+  min-height: 28px !important;
+  padding: 4px 12px !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  border-color: transparent !important;
+}
+
+.kasync-song-section:hover {
+  background: rgba(255, 255, 255, 0.07) !important;
+}
+
+.kasync-song-section[aria-current="step"] {
+  background: color-mix(in srgb, var(--color-secondary) 16%, rgba(8, 12, 22, 0.9)) !important;
+  border-color: var(--color-secondary) !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
 /* Clean floating bottom Stage Console */
-:is(.kasync-performance-strip, .kasync-primary-controls, .kasync-song-console, .kasync-song-sections) {
+:is(.kasync-performance-strip, .kasync-primary-controls) {
   clip-path: none !important;
   border-radius: 14px !important;
   background: rgba(6, 9, 16, 0.72) !important;
