@@ -207,8 +207,8 @@ export function useHandTracking(videoRef: RefObject<HTMLVideoElement | null>, de
 
     const preferredConstraints: MediaTrackConstraints = {
       ...(deviceId ? { deviceId: { exact: deviceId } } : {}),
-      width: { ideal: cameraProfile === 'compact' ? 640 : 1280 },
-      height: { ideal: cameraProfile === 'compact' ? 480 : 720 },
+      width: { ideal: cameraProfile === 'hd' ? 1920 : cameraProfile === 'compact' ? 640 : 1280 },
+      height: { ideal: cameraProfile === 'hd' ? 1080 : cameraProfile === 'compact' ? 480 : 720 },
       frameRate: { ideal: 60, min: 30 },
     };
 

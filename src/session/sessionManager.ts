@@ -383,7 +383,7 @@ function normalizeSessionDocument(parsed: unknown): KasyncSessionDocument {
       autoAdvanceEnabled: bool(songMode.autoAdvanceEnabled, true),
     },
     tracking: {
-      cameraProfile: tracking.cameraProfile === 'compact' ? 'compact' : 'standard',
+      cameraProfile: tracking.cameraProfile === 'compact' ? 'compact' : tracking.cameraProfile === 'hd' ? 'hd' : 'standard',
       trackingEngine: tracking.trackingEngine === 'worker' || tracking.trackingEngine === 'resized' ? tracking.trackingEngine : 'compatible',
       quality,
       smoothingAlpha: number(tracking.smoothingAlpha, 0.5, 0.2, 0.85),

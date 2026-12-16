@@ -18,11 +18,20 @@ export class MainInferenceFrame {
     if (size.width === video.videoWidth) return video;
     if (!this.canvas) {
       this.canvas = document.createElement('canvas');
-      this.context = this.canvas.getContext('2d', { alpha: false });
+      this.context = this.canvas.getContext('2d', { alpha: false, desynchronized: true });
+      if (this.context && 'imageSmoothingQuality' in this.context) {
+        this.context.imageSmoothingQuality = 'low';
+      }
     }
     if (!this.context) return video;
-    if (this.canvas.width !== size.width) this.canvas.width = size.width;
-    if (this.canvas.height !== size.height) this.canvas.height = size.height;
+    if (this.canvas.width !== size.width || this.canvas.height !== size.height) {
+      this.canvas.width = size.width;
+      this.canvas.height = size.height;
+      // Resizing resets canvas context state; re-apply fast bilinear downscale.
+      if ('imageSmoothingQuality' in this.context) {
+        this.context.imageSmoothingQuality = 'low';
+      }
+    }
     this.context.drawImage(video, 0, 0, size.width, size.height);
     return this.canvas;
   }

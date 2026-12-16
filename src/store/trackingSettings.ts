@@ -7,7 +7,7 @@ import { DEFAULT_PINCH_ATTACK, DEFAULT_PINCH_RELEASE, PINCH_METRIC_VERSION, load
 export type TrackingQuality = 'auto' | 'audio' | 'performance' | 'balanced' | 'quality';
 
 export interface TrackingPreferences {
-  cameraProfile?: 'standard' | 'compact';
+  cameraProfile?: 'standard' | 'compact' | 'hd';
   trackingEngine: 'compatible' | 'resized' | 'worker';
   articulationMode?: ArticulationMode;
   quality: TrackingQuality;
