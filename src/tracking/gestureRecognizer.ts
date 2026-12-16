@@ -43,14 +43,21 @@ export function computeGestures(
   const palmWidth = distance3d(landmarks[5], landmarks[17], imageYScale);
   const palmLength = distance3d(landmarks[0], landmarks[9], imageYScale);
   const handScale = Math.max(palmWidth, palmLength * 1.5, 0.04);
-  // Check both thumb-to-indexTip AND (when tips are already near) thumb-to-indexDIP
-  // so an "OK" sign where the index tip tucks slightly behind the thumb still reads as closed.
+  // Check thumb-to-indexTip, thumb-to-indexDIP (when tips are near), AND hidden-index tucked thumb
+  // (when index hides behind thumb so MediaPipe shifts landmark 8 onto the stretched middle finger,
+  // leaving thumbTip tucked right over indexMCP [5] while other tips are high above the wrist).
   const tipGap = pinchGapDistance(thumbTip, indexTip, imageYScale);
   const indexDip = landmarks[7];
   const dipGap = indexDip && tipGap < handScale * 0.52
     ? pinchGapDistance(thumbTip, indexDip, imageYScale) * 1.08
     : Infinity;
-  const pinchDistance = Math.min(tipGap, dipGap) / handScale;
+  const thumbToIndexMcp = pinchGapDistance(thumbTip, landmarks[5], imageYScale) / handScale;
+  const indexHighAboveWrist = (landmarks[0].y - indexTip.y) * imageYScale > handScale * 0.65;
+  const middleHighAboveWrist = (landmarks[0].y - landmarks[12].y) * imageYScale > handScale * 0.65;
+  const tuckedHiddenIndexGap = thumbToIndexMcp < 0.22 && indexHighAboveWrist && middleHighAboveWrist
+    ? thumbToIndexMcp * handScale
+    : Infinity;
+  const pinchDistance = Math.min(tipGap, dipGap, tuckedHiddenIndexGap) / handScale;
 
   const { pinchThreshold, pinchReleaseThreshold } = normalizePinchThresholds(
     options.pinchThreshold, options.pinchReleaseThreshold,

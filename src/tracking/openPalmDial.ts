@@ -18,10 +18,12 @@ export function openPalmPose(points: Landmark[], aspect: number, mirrored: boole
   const palm = vector(9, 0);
   const size = Math.hypot(palm.x, palm.y);
   if (size < 0.025) return null;
-  // Require thumb tip (4) and index tip (8) to be genuinely spread apart so an "OK" sign
-  // or slightly loose pinch can never be mistaken for an open palm and hijack Volume Control.
+  // Require thumb tip (4) to be genuinely spread OUT away from the index tip (8) and palm knuckles (5, 9)
+  // so an "OK" sign or hidden-index 4-finger silhouette can never hijack Volume Control.
   const thumbIndexGap = Math.hypot(points[4].x - points[8].x, (points[4].y - points[8].y) * aspect);
-  if (thumbIndexGap / size < 0.62) return null;
+  const thumbIndexMcpGap = Math.hypot(points[4].x - points[5].x, (points[4].y - points[5].y) * aspect);
+  const thumbMiddleMcpGap = Math.hypot(points[4].x - points[9].x, (points[4].y - points[9].y) * aspect);
+  if (thumbIndexGap / size < 0.62 || thumbIndexMcpGap / size < 0.45 || thumbMiddleMcpGap / size < 0.75) return null;
   const sign = mirrored ? -1 : 1;
   return { angle: Math.atan2(palm.y, palm.x * sign), tips: [4, 8, 12, 16, 20].map(i => ({
     x: (points[i].x - points[0].x) * sign / size,

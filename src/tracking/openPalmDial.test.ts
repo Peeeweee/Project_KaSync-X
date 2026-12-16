@@ -16,6 +16,10 @@ describe('five-finger wrist dial', () => {
     const okSign = openHand();
     okSign[4] = { x: okSign[8].x - 0.02, y: okSign[8].y + 0.01, z: 0 };
     expect(openPalmPose(okSign, 1, false)).toBeNull();
+    // A hidden-index 4-finger silhouette (thumb tucked over the palm knuckles while 4 tips point up) must also be rejected.
+    const tuckedThumb = openHand();
+    tuckedThumb[4] = { x: tuckedThumb[5].x + 0.01, y: tuckedThumb[5].y + 0.01, z: 0 };
+    expect(openPalmPose(tuckedThumb, 1, false)).toBeNull();
   });
   it('reserves the open hand immediately but changes volume only on wrist rotation', () => {
     const tracker = new OpenPalmDialTracker();
