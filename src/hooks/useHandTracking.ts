@@ -304,8 +304,8 @@ export function useHandTracking(videoRef: RefObject<HTMLVideoElement | null>, de
             runningMode: 'VIDEO',
             numHands: 2,
             minHandDetectionConfidence: 0.5,
-            minHandPresenceConfidence: 0.5,
-            minTrackingConfidence: 0.5,
+            minHandPresenceConfidence: 0.4,
+            minTrackingConfidence: 0.38,
           });
           backend = 'main-gpu';
         } catch {
@@ -314,8 +314,8 @@ export function useHandTracking(videoRef: RefObject<HTMLVideoElement | null>, de
             runningMode: 'VIDEO',
             numHands: 2,
             minHandDetectionConfidence: 0.5,
-            minHandPresenceConfidence: 0.5,
-            minTrackingConfidence: 0.5,
+            minHandPresenceConfidence: 0.4,
+            minTrackingConfidence: 0.38,
           });
           backend = 'main-cpu';
         }

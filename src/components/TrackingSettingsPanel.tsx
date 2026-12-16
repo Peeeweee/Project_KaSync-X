@@ -17,7 +17,7 @@ import { usePerformanceStore } from '../diagnostics/performanceState';
 
 const qualityLabels: Record<TrackingQuality, string> = {
   auto: 'Auto',
-  audio: 'Audio priority',
+  audio: 'Audio priority · up to 60 FPS',
   performance: 'Performance',
   balanced: 'Balanced',
   quality: 'High quality',

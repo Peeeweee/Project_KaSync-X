@@ -14,6 +14,16 @@ interface LandmarkState {
 const MIN_DT_SEC = 1 / 240;
 const MAX_DT_SEC = 0.2;
 const DERIVATIVE_CUTOFF_HZ = 1.0;
+const VELOCITY_LEAD_SEC = 0.012;
+const VELOCITY_LEAD_THRESHOLD = 0.35;
+const MAX_LEAD_OFFSET = 0.025;
+
+function applyVelocityLead(filtered: AxisState): number {
+  const speed = Math.abs(filtered.derivative);
+  if (speed <= VELOCITY_LEAD_THRESHOLD) return filtered.value;
+  const lead = Math.max(-MAX_LEAD_OFFSET, Math.min(MAX_LEAD_OFFSET, filtered.derivative * VELOCITY_LEAD_SEC));
+  return Math.max(0, Math.min(1, filtered.value + lead));
+}
 
 function smoothingFactor(dtSec: number, cutoffHz: number): number {
   const tau = 1 / (2 * Math.PI * cutoffHz);
@@ -106,7 +116,11 @@ export class OneEuroHandFilter {
           const y = filterAxis(pt.y, prev.y, dtSec, this.minCutoff, this.beta);
           const z = filterAxis(pt.z, prev.z, dtSec, this.minCutoff, this.beta);
           handStates[i] = { x, y, z };
-          smoothedHand[i] = { x: x.value, y: y.value, z: z.value };
+          smoothedHand[i] = {
+            x: applyVelocityLead(x),
+            y: applyVelocityLead(y),
+            z: z.value,
+          };
         } else {
           handStates[i] = {
             x: { value: pt.x, derivative: 0 },

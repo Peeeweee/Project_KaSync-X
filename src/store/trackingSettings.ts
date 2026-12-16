@@ -91,7 +91,7 @@ export function getTargetInferenceFps(quality: TrackingQuality, lowPerformance: 
   // Visual protection must not silently lower the input sampling rate.
   void lowPerformance;
   switch (quality) {
-    case 'audio': return 36;
+    case 'audio': return 60;
     case 'performance': return 24;
     case 'quality': return 30;
     case 'balanced':
