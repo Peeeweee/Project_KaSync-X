@@ -1609,18 +1609,18 @@ textarea:focus-visible,
   }
 
   .kasync-app:has(.kasync-song-hud) {
-    --kasync-stage-y: 57%;
+    --kasync-stage-y: 54%;
     --kasync-wheel-size: min(
-      52vh,
-      40vw,
-      32rem,
+      49vh,
+      39vw,
+      30rem,
       calc((var(--kasync-available-space) - 0.5rem) / 1.1),
-      calc((100vh - 22rem) / 1.1)
+      calc((100vh - 23.5rem) / 1.1)
     );
   }
 
   .kasync-app:has(.kasync-song-hud) .kasync-ring-caption {
-    top: max(9.65rem, calc(var(--kasync-stage-y) - var(--kasync-wheel-size) * 0.55 - 2.15rem)) !important;
+    top: max(9rem, calc(var(--kasync-stage-y) - var(--kasync-wheel-size) * 0.55 - 2.45rem)) !important;
   }
 }
 
