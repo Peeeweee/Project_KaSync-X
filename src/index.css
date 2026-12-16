@@ -1616,152 +1616,139 @@ textarea:focus-visible,
 
 
 /* ───────────────────────────────────────────────────────────────────────────
-   Direction B: Pro Hardware Synth (Teenage Engineering OP-1 / Arturia Pigments)
-   Tactile matte anodized chassis, crisp 6px–8px architectural corners,
-   machined top-edge highlights, calm idle controls, and crisp LED active states.
-   Zero GPU blur or per-frame animations so FPS stays locked.
+   Direction C: Ultra-Clean Minimal Stage HUD (Neo-Futurism)
+   Strips away heavy boxes & borders so the twin Wakanda / J.A.R.V.I.S.
+   holographic circles command the stage. Zero GPU blur, 100% smooth FPS.
    ─────────────────────────────────────────────────────────────────────────── */
 
-/* Anodized matte chassis panels */
-:is(
-  .kasync-rail-heading,
-  .kasync-performance-strip,
-  .kasync-primary-controls,
-  .kasync-control-panel,
-  .kasync-song-console,
-  .kasync-song-sections,
-  .kasync-session-panel,
-  .kasync-tracking-panel,
-  .kasync-theme-menu
-) {
+/* Borderless floating rail headings (MASTER OUT / SOUND ENGINE) */
+.kasync-rail-heading {
   clip-path: none !important;
-  border-radius: 8px !important;
-  background-color: #0d1118;
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.035) 0%, transparent 100%);
-  border: 1px solid #242d3d;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.07),
-    0 6px 18px rgba(0, 0, 0, 0.48);
+  border-radius: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: none !important;
+  padding-inline: 4px !important;
 }
 
-/* Tactile hardware channel strips (Mixer tracks & Sound Engine instruments) */
+/* Airy, low-chrome side rail strips (Mixer tracks & Sound Engine instruments) */
 :is(.kasync-mixer-track, .kasync-instrument-card) {
   clip-path: none !important;
-  border-radius: 6px !important;
-  background: #0e131c;
-  border: 1px solid #202838;
-  border-left: 3px solid #2a3448;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  transition: background-color 140ms ease, border-color 140ms ease;
+  border-radius: 8px !important;
+  background: rgba(6, 9, 16, 0.48) !important;
+  border: 1px solid transparent !important;
+  border-left: 2px solid transparent !important;
+  box-shadow: none !important;
+  transition: background-color 150ms ease, border-color 150ms ease;
 }
 
 :is(.kasync-mixer-track, .kasync-instrument-card):hover {
-  background: #131a26;
-  border-color: #323e54;
+  background: rgba(12, 18, 30, 0.72) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
 }
 
-/* Only active / armed hardware modules illuminate with theme LED accent */
+/* Only the active track & instrument step forward with a clean glowing accent bar */
 .kasync-mixer-track[data-armed="true"],
 .kasync-instrument-card[aria-pressed="true"] {
-  background: #141c2b;
-  border-color: color-mix(in srgb, var(--color-secondary) 40%, #2a3448);
-  border-left: 3px solid var(--color-secondary);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.09),
-    inset 3px 0 12px color-mix(in srgb, var(--color-secondary) 14%, transparent);
+  background: rgba(10, 16, 28, 0.82) !important;
+  border-color: color-mix(in srgb, var(--color-secondary) 28%, transparent) !important;
+  border-left: 2px solid var(--color-secondary) !important;
+  box-shadow: none !important;
 }
 
-/* Hardware keycap badges (1-7) inside Sound Engine */
+/* Clean minimal shortcut badges (1-7) */
 .kasync-instrument-card > span:last-of-type {
-  background: #090c12;
-  border: 1px solid #2b3549;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 4px;
-  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.6);
 }
 
 .kasync-instrument-card[aria-pressed="true"] > span:last-of-type {
-  background: color-mix(in srgb, var(--color-secondary) 16%, #090c12);
+  background: color-mix(in srgb, var(--color-secondary) 16%, transparent);
   border-color: var(--color-secondary);
   color: var(--color-secondary);
 }
 
-/* Top hardware utility strip: crisp machined buttons */
+/* Minimal floating top command pills */
 :is(.kasync-camera-controls, .kasync-theme-trigger, .kasync-session-trigger) {
   clip-path: none !important;
-  border-radius: 6px !important;
-  background: #0e131c;
-  border: 1px solid #263042;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 4px 12px rgba(0, 0, 0, 0.4);
+  border-radius: 999px !important;
+  background: rgba(6, 9, 16, 0.56) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: none !important;
 }
 
 :is(.kasync-theme-trigger, .kasync-session-trigger):hover {
-  background: #151d2b;
-  border-color: color-mix(in srgb, var(--color-secondary) 60%, #263042);
+  background: rgba(12, 18, 30, 0.82) !important;
+  border-color: color-mix(in srgb, var(--color-secondary) 55%, transparent) !important;
 }
 
-/* Open Palm helper pill: sleek matte hardware readout tag */
+/* Whisper-clean floating Open Palm micro-caption */
 .kasync-ring-caption {
   clip-path: none !important;
-  border-radius: 6px !important;
-  background: #0c1018;
-  border: 1px solid #242d3d;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  border-radius: 999px !important;
+  background: rgba(6, 9, 16, 0.52) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: none !important;
 }
 
-/* Telemetry piano module: matches matte hardware chassis */
+/* Minimal Telemetry piano frame */
 .kasync-visualizer {
-  border-radius: 8px !important;
-  border: 1px solid #242d3d !important;
-  background: #0d1118 !important;
+  border-radius: 10px !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  background: rgba(6, 9, 16, 0.68) !important;
   outline: none !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 6px 18px rgba(0, 0, 0, 0.48) !important;
+  box-shadow: none !important;
 }
 
-/* Transport console dock: high-contrast studio hardware buttons */
+/* Clean floating bottom Stage Console */
+:is(.kasync-performance-strip, .kasync-primary-controls, .kasync-song-console, .kasync-song-sections) {
+  clip-path: none !important;
+  border-radius: 14px !important;
+  background: rgba(6, 9, 16, 0.72) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: none !important;
+}
+
 .kasync-primary-controls {
-  border-color: #2b364a;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 8px 24px rgba(0, 0, 0, 0.55);
+  border-color: color-mix(in srgb, var(--color-secondary) 24%, rgba(255, 255, 255, 0.1)) !important;
 }
 
 .kasync-panel-buttons button,
 .kasync-effect-options button {
-  border-radius: 6px !important;
-  background: #131926;
-  border: 1px solid #2a3448;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  font-weight: 600;
-  letter-spacing: 0.06em;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .kasync-panel-buttons button:hover,
 .kasync-effect-options button:hover {
-  background: #1a2334;
-  border-color: #3c4a64;
+  background: rgba(255, 255, 255, 0.09);
 }
 
 .kasync-panel-buttons button[aria-expanded="true"],
 .kasync-effect-options button[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--color-secondary) 16%, #0d131f);
+  background: color-mix(in srgb, var(--color-secondary) 16%, transparent);
   border-color: var(--color-secondary);
   color: var(--color-secondary);
 }
 
-/* Status indicator pill with crisp hardware LED dot */
 .kasync-performance-status {
-  border-radius: 6px !important;
-  background: #090d14;
-  border: 1px solid color-mix(in srgb, var(--feedback-color) 40%, #242d3d);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid color-mix(in srgb, var(--feedback-color) 35%, transparent);
 }
 
-/* Tracking Core drawer: never overlaps bottom Transport dock + recessed hardware readout wells */
+/* Floating modal drawers (Theme menu, Project, Setup/FX, Tracking Core) */
+:is(.kasync-control-panel, .kasync-session-panel, .kasync-tracking-panel, .kasync-theme-menu) {
+  clip-path: none !important;
+  border-radius: 12px !important;
+  background: rgba(7, 10, 18, 0.94) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55) !important;
+}
+
 @media (min-width: 1101px) {
   .kasync-tracking-panel {
     top: 3.75rem;
@@ -1771,14 +1758,14 @@ textarea:focus-visible,
 }
 
 .kasync-tracking-header {
-  background: #0a0e16;
-  border-bottom: 1px solid #202838;
+  background: transparent;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   padding: 0.75rem 1rem;
 }
 
 .kasync-tracking-live {
-  background: #090c13;
-  border-bottom: 1px solid #202838;
+  background: rgba(255, 255, 255, 0.02);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   padding: 0.65rem 1rem !important;
   max-height: 11.5rem !important;
   font-size: 10px;
@@ -1789,19 +1776,19 @@ textarea:focus-visible,
 }
 
 .kasync-tracking-content dl {
-  background: #090d14;
-  border: 1px solid #1e2636 !important;
-  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 8px;
   padding: 0.6rem 0.75rem !important;
 }
 
 .kasync-tracking-content button {
-  border-radius: 6px !important;
-  background: #131926;
-  border: 1px solid #2b3549;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .kasync-tracking-content button:hover {
-  background: #1a2334;
+  background: rgba(255, 255, 255, 0.1);
   border-color: var(--color-secondary);
 }
