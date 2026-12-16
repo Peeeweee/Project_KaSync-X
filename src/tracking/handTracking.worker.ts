@@ -18,9 +18,9 @@ async function createLandmarker(
   const sharedOptions = {
     runningMode: 'VIDEO' as const,
     numHands: 2,
-    minHandDetectionConfidence: 0.5,
-    minHandPresenceConfidence: 0.4,
-    minTrackingConfidence: 0.38,
+    minHandDetectionConfidence: 0.42,
+    minHandPresenceConfidence: 0.35,
+    minTrackingConfidence: 0.32,
   };
 
   if (delegate) {

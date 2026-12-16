@@ -116,12 +116,12 @@ export function useHandTracking(videoRef: RefObject<HTMLVideoElement | null>, de
         pinchReleaseThreshold: settings.pinchReleaseThreshold,
         mirrored: settings.mirrorCamera,
       });
-      // Suppress single-frame borderline pinch dropouts caused by webcam angle/depth jitter.
+      // Suppress 1-2 frame borderline pinch dropouts caused by webcam angle/depth jitter or backlighting.
       // Wide intentional openings (> release + 0.14) and all attacks remain immediate (0-frame lag).
       let stablePinching = rawGesture.isPinching;
       if (session.previousPinching && !rawGesture.isPinching) {
         const isBorderline = rawGesture.pinchDistance <= settings.pinchReleaseThreshold + 0.14;
-        if (isBorderline && session.pinchReleaseStreak < 1) {
+        if (isBorderline && session.pinchReleaseStreak < 2) {
           session.pinchReleaseStreak += 1;
           stablePinching = true;
         } else {
@@ -318,9 +318,9 @@ export function useHandTracking(videoRef: RefObject<HTMLVideoElement | null>, de
             baseOptions: { modelAssetPath: '/hand_landmarker.task', delegate: 'GPU' },
             runningMode: 'VIDEO',
             numHands: 2,
-            minHandDetectionConfidence: 0.5,
-            minHandPresenceConfidence: 0.4,
-            minTrackingConfidence: 0.38,
+            minHandDetectionConfidence: 0.42,
+            minHandPresenceConfidence: 0.35,
+            minTrackingConfidence: 0.32,
           });
           backend = 'main-gpu';
         } catch {
@@ -328,9 +328,9 @@ export function useHandTracking(videoRef: RefObject<HTMLVideoElement | null>, de
             baseOptions: { modelAssetPath: '/hand_landmarker.task', delegate: 'CPU' },
             runningMode: 'VIDEO',
             numHands: 2,
-            minHandDetectionConfidence: 0.5,
-            minHandPresenceConfidence: 0.4,
-            minTrackingConfidence: 0.38,
+            minHandDetectionConfidence: 0.42,
+            minHandPresenceConfidence: 0.35,
+            minTrackingConfidence: 0.32,
           });
           backend = 'main-cpu';
         }
