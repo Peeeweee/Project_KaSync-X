@@ -256,15 +256,21 @@ export function classifyHandGesture(
     return { id: 'none', label: GESTURE_LABELS.none, confidence: 0, customSimilarity: null };
   }
 
-  // 1. Check user's trained custom pose first
+  // 1. Check user's trained custom pose(s) first (supports 2-class contrastive Play vs Rest matching!)
   const customMatch = matchCustomPose(landmarks, imageYScale, 'custom_pinch');
-  if (customMatch?.matched) {
-    return {
-      id: 'custom_pinch',
-      label: GESTURE_LABELS.custom_pinch,
-      confidence: Math.min(1, customMatch.similarity),
-      customSimilarity: customMatch.similarity,
-    };
+  const openCustomMatch = matchCustomPose(landmarks, imageYScale, 'custom_open');
+  if (customMatch) {
+    const contrastiveMatched = openCustomMatch
+      ? customMatch.similarity >= 0.84 && customMatch.similarity > openCustomMatch.similarity + 0.025
+      : customMatch.matched;
+    if (contrastiveMatched) {
+      return {
+        id: 'custom_pinch',
+        label: GESTURE_LABELS.custom_pinch,
+        confidence: Math.min(1, customMatch.similarity),
+        customSimilarity: customMatch.similarity,
+      };
+    }
   }
 
   // 2. Evaluate finger extension states (Fingerpose-style descriptors)

@@ -61,6 +61,17 @@ describe('Stage 4 Gesture Classifier & Custom Pose Trainer', () => {
     expect(openMatch?.matched).toBe(false);
   });
 
+  it('supports 2-pose contrastive training (Play vs Rest) even for subtle hidden-index 4-finger poses', () => {
+    const playPose = openHand();
+    playPose[4] = { x: playPose[5].x + 0.01, y: playPose[5].y + 0.01, z: 0 };
+    const restPose = openHand();
+    trainCustomPose('custom_pinch', [playPose, playPose], 1);
+    trainCustomPose('custom_open', [restPose, restPose], 1);
+
+    expect(classifyHandGesture(playPose, 1).id).toBe('custom_pinch');
+    expect(classifyHandGesture(restPose, 1).id).toBe('open_palm');
+  });
+
   it('returns null embedding for malformed landmarks', () => {
     expect(extractPoseEmbedding([], 1)).toBeNull();
   });
