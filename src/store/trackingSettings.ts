@@ -5,11 +5,13 @@ import type { ArticulationMode } from '../tracking/pinchPressTracker';
 import { DEFAULT_PINCH_ATTACK, DEFAULT_PINCH_RELEASE, PINCH_METRIC_VERSION, loadPinchThresholds, normalizePinchThresholds } from '../tracking/pinchSettings';
 
 export type TrackingQuality = 'auto' | 'audio' | 'performance' | 'balanced' | 'quality';
+export type PointerAnchorMode = 'auto' | 'palm' | 'index';
 
 export interface TrackingPreferences {
   cameraProfile?: 'standard' | 'compact' | 'hd';
   trackingEngine: 'compatible' | 'resized' | 'worker';
   articulationMode?: ArticulationMode;
+  pointerAnchor?: PointerAnchorMode;
   quality: TrackingQuality;
   smoothingAlpha: number;
   pinchThreshold: number;
@@ -44,6 +46,7 @@ export const DEFAULT_TRACKING_PREFERENCES: TrackingPreferences = {
   cameraProfile: 'standard',
   trackingEngine: 'compatible',
   articulationMode: 'finger',
+  pointerAnchor: 'auto',
   quality: 'auto',
   smoothingAlpha: 0.72,
   pinchThreshold: DEFAULT_PINCH_ATTACK,
@@ -77,6 +80,7 @@ function selectPreferences(state: TrackingSettingsState): TrackingPreferences {
     cameraProfile: state.cameraProfile ?? 'standard',
     trackingEngine: state.trackingEngine,
     articulationMode: state.articulationMode ?? 'finger',
+    pointerAnchor: state.pointerAnchor ?? 'auto',
     quality: state.quality,
     smoothingAlpha: state.smoothingAlpha,
     pinchThreshold: state.pinchThreshold,

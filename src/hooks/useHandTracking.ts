@@ -150,9 +150,15 @@ export function useHandTracking(videoRef: RefObject<HTMLVideoElement | null>, de
       gestures.isPinching = stablePinching;
       gestures.pinchStrength = classified.id === 'custom_pinch' ? Math.max(rawGesture.pinchStrength, 0.85) : rawGesture.pinchStrength;
       gestures.pinchDistance = rawGesture.pinchDistance;
-      // When pinching in a trained custom pose where a stretched finger might sit high above the wheel,
-      // blend the wheel pointer toward the palm/thumb center so the cursor stays inside the wheel.
-      if (classified.id === 'custom_pinch' && rawGesture.pinchDistance > settings.pinchReleaseThreshold) {
+      // Pointer Anchor: prevents stretched upright fingers (e.g. hidden-index OK sign) from pulling the wheel cursor away.
+      const pointerAnchor = settings.pointerAnchor ?? 'auto';
+      const usePalmAnchor = pointerAnchor === 'palm'
+        || (pointerAnchor === 'auto' && stablePinching && (
+          classified.id === 'ok_pinch'
+          || classified.id === 'custom_pinch'
+          || rawGesture.pinchDistance > settings.pinchReleaseThreshold
+        ));
+      if (usePalmAnchor) {
         gestures.indexTipPosition = {
           x: gestures.palmPosition.x,
           y: gestures.palmPosition.y,
