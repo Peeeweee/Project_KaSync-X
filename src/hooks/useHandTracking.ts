@@ -116,16 +116,31 @@ export function useHandTracking(videoRef: RefObject<HTMLVideoElement | null>, de
         pinchReleaseThreshold: settings.pinchReleaseThreshold,
         mirrored: settings.mirrorCamera,
       });
+      // Suppress single-frame borderline pinch dropouts caused by webcam angle/depth jitter.
+      // Wide intentional openings (> release + 0.14) and all attacks remain immediate (0-frame lag).
+      let stablePinching = rawGesture.isPinching;
+      if (session.previousPinching && !rawGesture.isPinching) {
+        const isBorderline = rawGesture.pinchDistance <= settings.pinchReleaseThreshold + 0.14;
+        if (isBorderline && session.pinchReleaseStreak < 1) {
+          session.pinchReleaseStreak += 1;
+          stablePinching = true;
+        } else {
+          session.pinchReleaseStreak = 0;
+        }
+      } else {
+        session.pinchReleaseStreak = 0;
+      }
+
       const gestures = computeGestures(handLandmarks, video, {
-        previousPinching: rawGesture.isPinching,
+        previousPinching: stablePinching,
         pinchThreshold: settings.pinchThreshold,
         pinchReleaseThreshold: settings.pinchReleaseThreshold,
         mirrored: settings.mirrorCamera,
       });
-      gestures.isPinching = rawGesture.isPinching;
+      gestures.isPinching = stablePinching;
       gestures.pinchStrength = rawGesture.pinchStrength;
       gestures.pinchDistance = rawGesture.pinchDistance;
-      session.previousPinching = rawGesture.isPinching;
+      session.previousPinching = stablePinching;
       rawGestures.push(rawGesture);
       gestures.isPointPressed = session.point.update({ ...rawGesture, isPinching: gestures.isPinching });
       const fingerCurls = measureFingerCurls(rawLandmarks[index], rawGesture.imageYScale, detections[index].worldLandmarks);

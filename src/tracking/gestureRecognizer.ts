@@ -21,6 +21,14 @@ function distance3d(a: Landmark, b: Landmark, imageYScale: number): number {
   return Math.sqrt(dx * dx + dy * dy + dz * dz);
 }
 
+/** Downweights noisy monocular Z-depth so wrist tilt on up/down/side moves doesn't break pinches. */
+function pinchGapDistance(a: Landmark, b: Landmark, imageYScale: number): number {
+  const dx = a.x - b.x;
+  const dy = (a.y - b.y) * imageYScale;
+  const dz = (a.z - b.z) * 0.25;
+  return Math.sqrt(dx * dx + dy * dy + dz * dz);
+}
+
 export function computeGestures(
   landmarks: Landmark[],
   videoEl?: HTMLVideoElement | null,
@@ -35,7 +43,7 @@ export function computeGestures(
   const palmWidth = distance3d(landmarks[5], landmarks[17], imageYScale);
   const palmLength = distance3d(landmarks[0], landmarks[9], imageYScale);
   const handScale = Math.max(palmWidth, palmLength * 1.5, 0.04);
-  const pinchDistance = distance3d(thumbTip, indexTip, imageYScale) / handScale;
+  const pinchDistance = pinchGapDistance(thumbTip, indexTip, imageYScale) / handScale;
 
   const { pinchThreshold, pinchReleaseThreshold } = normalizePinchThresholds(
     options.pinchThreshold, options.pinchReleaseThreshold,

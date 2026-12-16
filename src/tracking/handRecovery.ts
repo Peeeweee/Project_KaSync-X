@@ -8,6 +8,7 @@ export function handRecoveryMs(fps: number | null) {
 
 interface GestureSession {
   previousPinching: boolean;
+  pinchReleaseStreak: number;
   point: PointTapTracker;
   press: PinchPressTracker;
   expiresAt: number | null;
@@ -34,7 +35,7 @@ export class HandGestureMemory {
   get(key: string) {
     let session = this.sessions.get(key);
     if (!session) {
-      session = { previousPinching: false, point: new PointTapTracker(), press: new PinchPressTracker(), expiresAt: null };
+      session = { previousPinching: false, pinchReleaseStreak: 0, point: new PointTapTracker(), press: new PinchPressTracker(), expiresAt: null };
       this.sessions.set(key, session);
     }
     return session;

@@ -180,4 +180,16 @@ describe('computeGestures', () => {
     expect(result.isPointPressed).toBe(false);
     expect(result.isTriggerActive).toBe(false);
   });
+
+  it('keeps a closed 2D pinch stable despite monocular Z-depth jitter on wrist tilt', () => {
+    // Thumb and index are physically touching in 2D (dx = 0.04 on handScale = 0.3 -> 0.133),
+    // while noisy webcam Z-depth jumps by dz = 0.12 (which used to push 3D distance to 0.42 > 0.36).
+    const tiltedPinch = createMockLandmarks(
+      { x: 0.48, y: 0.5, z: -0.06 },
+      { x: 0.52, y: 0.5, z: 0.06 },
+    );
+    const result = computeGestures(tiltedPinch, null, { previousPinching: true });
+    expect(result.isPinching).toBe(true);
+    expect(result.pinchDistance).toBeLessThan(0.25);
+  });
 });
