@@ -246,7 +246,7 @@ function SectionCard({
               onClick={() => onUpdate({ ...section, bpmOverride: section.bpmOverride ? undefined : 120 })}
               className={`rounded-full border px-3 py-1 text-[9px] uppercase tracking-wider transition-colors ${
                 section.bpmOverride
-                  ? 'border-[#00f0ff]/40 bg-[#00f0ff]/10 text-[#00f0ff]'
+                  ? 'border-[var(--color-secondary)]/40 bg-[var(--color-secondary)]/10 text-[var(--color-secondary)]'
                   : 'border-white/10 text-[#6E7C9C] hover:text-white'
               }`}
             >
@@ -451,7 +451,7 @@ export function SongPanel() {
           width: '420px',
           background: 'rgba(6, 7, 16, 0.97)',
           backdropFilter: 'blur(24px)',
-          borderLeft: '1px solid rgba(0, 240, 255, 0.12)',
+          borderLeft: '1px solid rgba(255, 255, 255, 0.1)',
           boxShadow: '-20px 0 60px rgba(0,0,0,0.6)',
         }}
       >
@@ -524,9 +524,9 @@ export function SongPanel() {
                     key={song.id}
                     className="rounded-xl border p-4 transition-all"
                     style={{
-                      borderColor: isActive ? 'rgba(0,240,255,0.4)' : 'rgba(255,255,255,0.07)',
-                      background: isActive ? 'rgba(0,240,255,0.05)' : 'rgba(255,255,255,0.02)',
-                      boxShadow: isActive ? '0 0 20px rgba(0,240,255,0.08)' : 'none',
+                      borderColor: isActive ? 'var(--color-secondary)' : 'rgba(255,255,255,0.07)',
+                      background: isActive ? 'color-mix(in srgb, var(--color-secondary) 10%, transparent)' : 'rgba(255,255,255,0.02)',
+                      boxShadow: 'none',
                     }}
                   >
                     {/* Song header */}

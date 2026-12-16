@@ -22,7 +22,7 @@ interface EventSelection {
   eventIndex: number;
 }
 
-const panelButton = 'rounded border border-white/10 bg-white/5 px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-[#9aa7c4] transition hover:border-[#00f0ff]/40 hover:text-white disabled:cursor-not-allowed disabled:opacity-30';
+const panelButton = 'rounded border border-white/10 bg-white/5 px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-[#9aa7c4] transition hover:border-[var(--color-secondary)]/40 hover:text-white disabled:cursor-not-allowed disabled:opacity-30';
 
 export function ArrangementPanel() {
   const isOpen = useArrangementStore(state => state.isOpen);
@@ -93,7 +93,7 @@ export function ArrangementPanel() {
 
   return (
     <div className="absolute inset-0 z-[85] flex items-center justify-center bg-black/70 p-4 backdrop-blur-md" role="dialog" aria-modal="true" aria-label="Arrangement studio">
-      <section className="flex max-h-[92vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-[#00f0ff]/25 bg-[#080b13]/95 shadow-[0_0_60px_rgba(0,240,255,0.12)]">
+      <section className="flex max-h-[92vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-[var(--color-secondary)]/25 bg-[#080b13]/95 shadow-[0_0_60px_rgba(0,240,255,0.12)]">
         <header className="flex items-center justify-between border-b border-white/10 px-5 py-4">
           <div>
             <h2 className="text-sm font-black uppercase tracking-[0.3em] text-white">Arrangement Studio</h2>
@@ -116,7 +116,7 @@ export function ArrangementPanel() {
                 </select>
               </label>
               <div className="ml-auto text-right">
-                <div className="text-lg font-black text-[#00f0ff]">{totalBeats}</div>
+                <div className="text-lg font-black text-[var(--color-secondary)]">{totalBeats}</div>
                 <div className="text-[8px] uppercase tracking-widest text-[#6E7C9C]">beats per loop</div>
               </div>
             </div>
@@ -128,12 +128,12 @@ export function ArrangementPanel() {
                 </div>
                 {tracks.map(track => (
                   <div key={track.id} className="flex items-center gap-3">
-                    <button onClick={() => useLooperStore.getState().armTrack(track.id)} className={`w-[68px] shrink-0 rounded px-2 py-3 text-left text-[9px] font-bold uppercase ${track.isArmed ? 'bg-[#9D4EDD]/25 text-[#d9a8ff]' : 'bg-white/5 text-[#6E7C9C]'}`}>
+                    <button onClick={() => useLooperStore.getState().armTrack(track.id)} className={`w-[68px] shrink-0 rounded px-2 py-3 text-left text-[9px] font-bold uppercase ${track.isArmed ? 'bg-[var(--color-primary)]/25 text-[#d9a8ff]' : 'bg-white/5 text-[#6E7C9C]'}`}>
                       Track {track.id + 1}<span className="mt-1 block truncate text-[7px] font-normal">{track.instrument}</span>
                     </button>
                     <div className="relative h-12 flex-1 overflow-hidden rounded border border-white/10 bg-[#0d1220]">
                       {beatMarkers.map(beat => (
-                        <i key={beat} className={`absolute inset-y-0 border-l ${beat % beatsPerBar === 0 ? 'border-[#00f0ff]/20' : 'border-white/5'}`} style={{ left: `${(beat / totalBeats) * 100}%` }} />
+                        <i key={beat} className={`absolute inset-y-0 border-l ${beat % beatsPerBar === 0 ? 'border-[var(--color-secondary)]/20' : 'border-white/5'}`} style={{ left: `${(beat / totalBeats) * 100}%` }} />
                       ))}
                       {track.events.map((event, eventIndex) => {
                         const widthTicks = Math.min(event.durationTicks, length - event.tick);
@@ -141,7 +141,7 @@ export function ArrangementPanel() {
                           <button
                             key={`${event.tick}-${eventIndex}`}
                             onClick={() => setSelection({ trackId: track.id, eventIndex })}
-                            className={`absolute top-1.5 h-9 overflow-hidden rounded border px-1 text-left text-[8px] font-bold text-white ${selection?.trackId === track.id && selection.eventIndex === eventIndex ? 'border-[#00f0ff] bg-[#00f0ff]/30' : 'border-[#9D4EDD]/50 bg-[#9D4EDD]/30 hover:bg-[#9D4EDD]/45'}`}
+                            className={`absolute top-1.5 h-9 overflow-hidden rounded border px-1 text-left text-[8px] font-bold text-white ${selection?.trackId === track.id && selection.eventIndex === eventIndex ? 'border-[var(--color-secondary)] bg-[var(--color-secondary)]/30' : 'border-[var(--color-primary-glow)]/50 bg-[var(--color-primary)]/30 hover:bg-[var(--color-primary)]/45'}`}
                             style={{ left: `${(event.tick / length) * 100}%`, width: `${Math.max(1.4, (widthTicks / length) * 100)}%` }}
                             title={`${event.notes.join(' ')} · beat ${(event.tick / DEFAULT_PPQ + 1).toFixed(2)}`}
                           >
@@ -157,7 +157,7 @@ export function ArrangementPanel() {
             </div>
 
             {selectedEvent ? (
-              <div className="flex flex-wrap items-end gap-3 rounded-xl border border-[#9D4EDD]/30 bg-[#9D4EDD]/5 p-3">
+              <div className="flex flex-wrap items-end gap-3 rounded-xl border border-[var(--color-primary-glow)]/30 bg-[var(--color-primary)]/5 p-3">
                 <div className="mr-2"><div className="text-xs font-bold text-white">Track {selection!.trackId + 1}: {selectedEvent.notes.join(' ')}</div><div className="text-[8px] uppercase tracking-widest text-[#6E7C9C]">Selected event</div></div>
                 <label className="text-[8px] uppercase text-[#6E7C9C]">Start beat<input type="number" min="1" max={totalBeats} step="0.25" value={draft.startBeat} onChange={event => setDraft(value => ({ ...value, startBeat: Number(event.target.value) }))} className="mt-1 block w-24 rounded bg-[#111622] px-2 py-2 text-xs text-white" /></label>
                 <label className="text-[8px] uppercase text-[#6E7C9C]">Length<input type="number" min="0.0625" max={totalBeats} step="0.25" value={draft.lengthBeats} onChange={event => setDraft(value => ({ ...value, lengthBeats: Number(event.target.value) }))} className="mt-1 block w-24 rounded bg-[#111622] px-2 py-2 text-xs text-white" /></label>
@@ -171,7 +171,7 @@ export function ArrangementPanel() {
 
           <aside className="space-y-4">
             <section className="rounded-xl border border-white/10 bg-white/[0.025] p-3">
-              <h3 className="mb-3 text-[9px] font-black uppercase tracking-[0.2em] text-[#00f0ff]">Track operations</h3>
+              <h3 className="mb-3 text-[9px] font-black uppercase tracking-[0.2em] text-[var(--color-secondary)]">Track operations</h3>
               <p className="mb-3 text-[9px] text-[#6E7C9C]">Source / destination operations include undo history.</p>
               <select value={targetTrackId} onChange={event => setTargetTrackId(Number(event.target.value))} className="mb-2 w-full rounded border border-white/10 bg-[#111622] px-3 py-2 text-xs text-white">
                 {tracks.filter(track => track.id !== armedTrack.id).map(track => <option key={track.id} value={track.id}>Destination: Track {track.id + 1}</option>)}
@@ -182,7 +182,7 @@ export function ArrangementPanel() {
             </section>
 
             <section className="rounded-xl border border-white/10 bg-white/[0.025] p-3">
-              <h3 className="mb-3 text-[9px] font-black uppercase tracking-[0.2em] text-[#9D4EDD]">Sound presets · Track {armedTrack.id + 1}</h3>
+              <h3 className="mb-3 text-[9px] font-black uppercase tracking-[0.2em] text-[var(--color-primary-glow)]">Sound presets · Track {armedTrack.id + 1}</h3>
               <div className="space-y-2">
                 {SOUND_PRESETS.map(preset => <button key={preset.id} onClick={() => {
                   setTrackProperty(armedTrack.id, 'instrument', preset.instrument);
@@ -190,15 +190,15 @@ export function ArrangementPanel() {
                   setTrackProperty(armedTrack.id, 'volume', preset.volume);
                   useMusicStore.getState().setMusicState({ currentInstrument: preset.instrument });
                   toast.success(`${preset.name} applied to Track ${armedTrack.id + 1}.`);
-                }} className="w-full rounded border border-white/10 bg-black/20 p-2 text-left transition hover:border-[#9D4EDD]/50 hover:bg-[#9D4EDD]/10">
+                }} className="w-full rounded border border-white/10 bg-black/20 p-2 text-left transition hover:border-[var(--color-primary-glow)]/50 hover:bg-[var(--color-primary)]/10">
                   <span className="block text-[10px] font-bold text-white">{preset.name}</span><span className="block text-[8px] text-[#6E7C9C]">{preset.description}</span>
                 </button>)}
               </div>
             </section>
 
             <section className="rounded-xl border border-white/10 bg-white/[0.025] p-3">
-              <h3 className="mb-3 text-[9px] font-black uppercase tracking-[0.2em] text-[#00f0ff]">Capture & diagnostics</h3>
-              <button onClick={togglePerformanceCapture} className={`mb-3 w-full rounded border px-3 py-3 text-[10px] font-black uppercase tracking-widest transition ${isPerformanceRecording ? 'animate-pulse border-red-400 bg-red-500/20 text-red-200' : 'border-[#00f0ff]/30 bg-[#00f0ff]/10 text-[#00f0ff] hover:bg-[#00f0ff]/20'}`}>{isPerformanceRecording ? '■ Stop & save capture' : '● Record full performance'}</button>
+              <h3 className="mb-3 text-[9px] font-black uppercase tracking-[0.2em] text-[var(--color-secondary)]">Capture & diagnostics</h3>
+              <button onClick={togglePerformanceCapture} className={`mb-3 w-full rounded border px-3 py-3 text-[10px] font-black uppercase tracking-widest transition ${isPerformanceRecording ? 'animate-pulse border-red-400 bg-red-500/20 text-red-200' : 'border-[var(--color-secondary)]/30 bg-[var(--color-secondary)]/10 text-[var(--color-secondary)] hover:bg-[var(--color-secondary)]/20'}`}>{isPerformanceRecording ? '■ Stop & save capture' : '● Record full performance'}</button>
               <dl className="grid grid-cols-2 gap-2 text-[8px]">
                 <div><dt className="text-[#46516b]">TRACKING</dt><dd className="text-[#9aa7c4]">{tracking.backend ?? 'idle'} · {tracking.inferenceLatencyMs?.toFixed(1) ?? '—'} ms</dd></div>
                 <div><dt className="text-[#46516b]">MIDI</dt><dd className="text-[#9aa7c4]">{midi.isSupported ? `${midi.inputPorts.length} in / ${midi.outputPorts.length} out` : 'unsupported'}</dd></div>

@@ -34,11 +34,11 @@ const PARAM_GROUPS = LEARN_PARAMS.reduce<Record<string, LearnParam[]>>((acc, p) 
 
 // ── Shared style tokens ────────────────────────────────────────────────────────
 
-const LABEL = 'text-[8px] text-[#00f0ff] uppercase tracking-widest font-bold opacity-60 block mb-1.5';
+const LABEL = 'text-[8px] text-[var(--color-secondary)] uppercase tracking-widest font-bold opacity-60 block mb-1.5';
 const SELECT = [
   'w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2',
   'text-[11px] text-white outline-none cursor-pointer',
-  'focus:border-[#00f0ff]/40 transition-colors',
+  'focus:border-[var(--color-secondary)]/40 transition-colors',
   'appearance-none',
 ].join(' ');
 
@@ -91,7 +91,7 @@ export function MidiPanel() {
         style={{
           background: 'rgba(4, 5, 12, 0.94)',
           backdropFilter: 'blur(28px)',
-          border: '1px solid rgba(0, 240, 255, 0.15)',
+          border: '1px solid rgba(255, 255, 255, 0.12)',
           boxShadow:
             '0 0 0 1px rgba(157,78,221,0.08), 0 20px 60px rgba(0,0,0,0.7), inset 0 0 30px rgba(0,0,0,0.3)',
         }}
@@ -108,7 +108,7 @@ export function MidiPanel() {
               className="w-1.5 h-1.5 rounded-full"
               style={{ backgroundColor: statusColor, boxShadow: `0 0 6px ${statusColor}` }}
             />
-            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#00f0ff]">
+            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--color-secondary)]">
               MIDI I/O
             </span>
           </div>
@@ -159,7 +159,7 @@ export function MidiPanel() {
 
           {/* ── Output Device ── */}
           <div>
-            <label className={LABEL} style={{ color: '#c77dff' }}>Output Device</label>
+            <label className={LABEL} style={{ color: 'var(--color-primary-glow)' }}>Output Device</label>
             <div className="relative">
               <select
                 value={selectedOutputId ?? ''}
@@ -185,7 +185,7 @@ export function MidiPanel() {
               <span className={LABEL} style={{ marginBottom: 0 }}>MIDI Clock Sync</span>
               <div className="mt-0.5 h-4">
                 {clockSyncEnabled && detectedBpm ? (
-                  <span className="text-[10px] text-[#9D4EDD] font-bold tabular-nums">
+                  <span className="text-[10px] text-[var(--color-primary-glow)] font-bold tabular-nums">
                     ♩ {detectedBpm} BPM
                   </span>
                 ) : clockSyncEnabled ? (
@@ -199,7 +199,7 @@ export function MidiPanel() {
               onClick={toggleClockSync}
               className={`px-3 py-1.5 rounded-full text-[9px] font-bold uppercase tracking-widest transition-all duration-200 ${
                 clockSyncEnabled
-                  ? 'text-[#9D4EDD] border border-[#9D4EDD]/50'
+                  ? 'text-[var(--color-primary-glow)] border border-[var(--color-primary-glow)]/50'
                   : 'text-[#6E7C9C] border border-white/10 hover:border-white/20'
               }`}
               style={
@@ -218,7 +218,7 @@ export function MidiPanel() {
           {/* ── MIDI Learn ── */}
           <div>
             <div className="flex items-center justify-between mb-3">
-              <span className="text-[9px] text-[#9D4EDD] uppercase tracking-[0.2em] font-bold opacity-80">
+              <span className="text-[9px] text-[var(--color-primary-glow)] uppercase tracking-[0.2em] font-bold opacity-80">
                 MIDI Learn
               </span>
               <div className="flex gap-2">
@@ -251,7 +251,7 @@ export function MidiPanel() {
                   animation: 'pulse 1.5s ease-in-out infinite',
                 }}
               >
-                <span className="text-[10px] text-[#9D4EDD] font-bold block">● Move a MIDI CC knob…</span>
+                <span className="text-[10px] text-[var(--color-primary-glow)] font-bold block">● Move a MIDI CC knob…</span>
                 <span className="text-[8px] text-[#6E7C9C]">Mapping: {pendingTarget}</span>
               </div>
             )}
@@ -289,7 +289,7 @@ export function MidiPanel() {
                         {/* Mapped CC badge */}
                         {mapped && (
                           <>
-                            <span className="text-[9px] font-mono text-[#00f0ff] tabular-nums">
+                            <span className="text-[9px] font-mono text-[var(--color-secondary)] tabular-nums">
                               CC{mapped.cc}
                             </span>
                             <button
@@ -309,8 +309,8 @@ export function MidiPanel() {
                           }
                           className={`px-2 py-0.5 rounded text-[8px] uppercase tracking-wide font-bold transition-all duration-150 ${
                             isActiveLrn
-                              ? 'bg-[#9D4EDD] text-white'
-                              : 'text-[#6E7C9C] border border-white/10 hover:border-[#9D4EDD]/50 hover:text-[#9D4EDD]'
+                              ? 'bg-[var(--color-primary)] text-white'
+                              : 'text-[#6E7C9C] border border-white/10 hover:border-[var(--color-primary-glow)]/50 hover:text-[var(--color-primary-glow)]'
                           }`}
                         >
                           {isActiveLrn ? '●' : mapped ? 'Remap' : 'Learn'}

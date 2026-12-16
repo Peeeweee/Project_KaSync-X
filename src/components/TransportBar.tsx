@@ -57,7 +57,7 @@ function SongTransportControls() {
         aria-pressed={autoAdvanceEnabled}
         className={`h-7 px-2 rounded-full border text-[8px] tracking-wider transition-all ${
           autoAdvanceEnabled
-            ? 'border-[#00f0ff]/40 bg-[#00f0ff]/10 text-[#00f0ff]'
+            ? 'border-[var(--color-secondary)]/40 bg-[var(--color-secondary)]/10 text-[var(--color-secondary)]'
             : 'border-white/10 text-[#6E7C9C]'
         }`}
         title="Advance sections after their configured repeats"
@@ -108,7 +108,7 @@ export function TransportBar() {
     setPanel(null);
   };
 
-  const hudLabelClass = "text-[8px] text-[#00f0ff] uppercase tracking-widest font-light mb-1 opacity-60";
+  const hudLabelClass = "text-[8px] text-[var(--color-secondary)] uppercase tracking-widest font-light mb-1 opacity-60";
   const hudValueClass = "bg-transparent font-medium text-sm tracking-wider outline-none text-center appearance-none cursor-pointer hover:text-white transition-colors duration-200";
 
   return (
@@ -129,7 +129,7 @@ export function TransportBar() {
             <button
               aria-label="Quantize to sixteenth notes" aria-pressed={quantize}
               onClick={() => setTransportState({ quantize: !quantize })}
-              className={`${hudValueClass} w-10 ${quantize ? 'text-[#9D4EDD]' : 'text-[#6E7C9C]'}`}
+              className={`${hudValueClass} w-10 ${quantize ? 'text-[var(--color-primary-glow)]' : 'text-[#6E7C9C]'}`}
             >
               {quantize ? '16N' : 'OFF'}
             </button>
@@ -144,7 +144,7 @@ export function TransportBar() {
                   aria-label="Key" value={currentKey}
                   onChange={(e) => setMusicState({ currentKey: e.target.value })}
                   className="text-[12px] font-bold"
-                  color="#00f0ff"
+                  color="var(--color-secondary)"
                 >
                   {CHROMATIC_NOTES.map(n => <option key={n} value={n} className="bg-[#0a0b10]">{n}</option>)}
                 </WakandanSelect>
@@ -156,7 +156,7 @@ export function TransportBar() {
                   aria-label="Scale" value={currentScale}
                   onChange={(e) => setMusicState({ currentScale: e.target.value })}
                   className="text-[12px] font-bold"
-                  color="#9D4EDD"
+                  color="var(--color-primary-glow)"
                 >
                   <option value="Major" className="bg-[#0a0b10]">Major</option>
                   <option value="Minor" className="bg-[#0a0b10]">Minor</option>
@@ -170,7 +170,7 @@ export function TransportBar() {
                 <button
                   aria-label="Snap to scale" aria-pressed={snapToScale}
                   onClick={() => setMusicState({ snapToScale: !snapToScale })}
-                  className={`${hudValueClass} w-10 ${snapToScale ? 'text-[#00f0ff]' : 'text-[#6E7C9C]'}`}
+                  className={`${hudValueClass} w-10 ${snapToScale ? 'text-[var(--color-secondary)]' : 'text-[#6E7C9C]'}`}
                 >
                   {snapToScale ? 'ON' : 'OFF'}
                 </button>
@@ -184,7 +184,7 @@ export function TransportBar() {
               <button
                 aria-label="Extended voicings" aria-pressed={showExtendedQualities}
                 onClick={() => setMusicState({ showExtendedQualities: !showExtendedQualities })}
-                className={`${hudValueClass} ${showExtendedQualities ? 'text-[#00f0ff]' : 'text-[#6E7C9C]'}`}
+                className={`${hudValueClass} ${showExtendedQualities ? 'text-[var(--color-secondary)]' : 'text-[#6E7C9C]'}`}
               >
                 {showExtendedQualities ? 'EXT' : 'BASE'}
               </button>
@@ -197,13 +197,13 @@ export function TransportBar() {
         <button
           onClick={() => setTransportState({ metronomeEnabled: !metronomeEnabled })}
           aria-pressed={metronomeEnabled}
-          className={`rounded-full px-2.5 py-1 transition-colors ${metronomeEnabled ? 'bg-[#00f0ff]/15 text-[#00f0ff]' : 'text-[#6E7C9C] hover:text-white'}`}
+          className={`rounded-full px-2.5 py-1 transition-colors ${metronomeEnabled ? 'bg-[var(--color-secondary)]/15 text-[var(--color-secondary)]' : 'text-[#6E7C9C] hover:text-white'}`}
         >
           Met
         </button>
         <button
           onClick={() => setTransportState({ countInBars: countInBars === 0 ? 1 : countInBars === 1 ? 2 : 0 })}
-          className={`rounded-full px-2.5 py-1 transition-colors ${countInBars > 0 ? 'bg-[#9D4EDD]/15 text-[#c99cff]' : 'text-[#6E7C9C] hover:text-white'}`}
+          className={`rounded-full px-2.5 py-1 transition-colors ${countInBars > 0 ? 'bg-[var(--color-primary)]/15 text-[#c99cff]' : 'text-[#6E7C9C] hover:text-white'}`}
           title="Count-in before recording"
         >
           Count {countInBars === 0 ? 'Off' : `${countInBars} Bar${countInBars === 2 ? 's' : ''}`}
@@ -211,7 +211,7 @@ export function TransportBar() {
         <button
           onClick={() => setTransportState({ overdubEnabled: !overdubEnabled })}
           aria-pressed={overdubEnabled}
-          className={`rounded-full px-2.5 py-1 transition-colors ${overdubEnabled ? 'bg-[#9D4EDD]/15 text-[#c99cff]' : 'text-[#F9A826]'}`}
+          className={`rounded-full px-2.5 py-1 transition-colors ${overdubEnabled ? 'bg-[var(--color-primary)]/15 text-[#c99cff]' : 'text-[#F9A826]'}`}
           title={overdubEnabled ? 'Layer notes over the current loop' : 'Replace the armed track on the next take'}
         >
           {overdubEnabled ? 'Overdub' : 'Replace'}
@@ -235,11 +235,11 @@ export function TransportBar() {
             onClick={() => setTransportState({ isPlaying: !isPlaying })}
             className={`w-12 h-12 flex items-center justify-center rounded-full transition-all ${
               isPlaying
-                ? 'bg-[#00f0ff]/10 border border-[#00f0ff]/60 shadow-[0_0_15px_rgba(0,240,255,0.4)]'
-                : 'bg-black/40 border border-white/10 hover:border-[#00f0ff]/40'
+                ? 'bg-[var(--color-secondary)]/10 border border-[var(--color-secondary)]/60 shadow-[0_0_15px_rgba(0,240,255,0.4)]'
+                : 'bg-black/40 border border-white/10 hover:border-[var(--color-secondary)]/40'
             }`}
           >
-            <span className={`text-lg ml-1 ${isPlaying ? 'text-[#00f0ff]' : 'text-[#6E7C9C]'}`}>
+            <span className={`text-lg ml-1 ${isPlaying ? 'text-[var(--color-secondary)]' : 'text-[#6E7C9C]'}`}>
               {isPlaying ? '■' : '▶'}
             </span>
           </button>
@@ -249,11 +249,11 @@ export function TransportBar() {
             onClick={() => looperService.toggleRecording()}
             className={`w-12 h-12 flex items-center justify-center rounded-full transition-all ${
               isGlobalRecording || isCountingIn
-                ? 'bg-[#9D4EDD]/10 border border-[#9D4EDD]/60 shadow-[0_0_15px_rgba(157,78,221,0.4)]'
-                : 'bg-black/40 border border-white/10 hover:border-[#9D4EDD]/40'
+                ? 'bg-[var(--color-primary)]/10 border border-[var(--color-primary-glow)]/60 shadow-[0_0_15px_rgba(157,78,221,0.4)]'
+                : 'bg-black/40 border border-white/10 hover:border-[var(--color-primary-glow)]/40'
             }`}
           >
-            <span className={`text-sm ${isGlobalRecording || isCountingIn ? 'text-[#9D4EDD]' : 'text-[#6E7C9C]'}`}>
+            <span className={`text-sm ${isGlobalRecording || isCountingIn ? 'text-[var(--color-primary-glow)]' : 'text-[#6E7C9C]'}`}>
               {isCountingIn ? countInBars : '●'}
             </span>
           </button>
@@ -266,7 +266,7 @@ export function TransportBar() {
             <input
               aria-label="Tempo" type="number" value={bpm} min={30} max={300}
               onChange={(e) => setTransportState({ bpm: Math.max(30, Math.min(300, parseInt(e.target.value) || 120)) })}
-              className={`${hudValueClass} w-10 text-[#00f0ff]`}
+              className={`${hudValueClass} w-10 text-[var(--color-secondary)]`}
             />
           </div>
 
@@ -276,7 +276,7 @@ export function TransportBar() {
               aria-label="Performance mode" value={mode}
               onChange={(e) => setMusicState({ mode: e.target.value as 'Melody' | 'Chord' | 'Song' })}
               className="text-[12px] font-bold"
-              color="#9D4EDD"
+              color="var(--color-primary-glow)"
             >
               <option value="Melody" className="bg-[#0a0b10]">Melody</option>
               <option value="Chord" className="bg-[#0a0b10]">Chord</option>
