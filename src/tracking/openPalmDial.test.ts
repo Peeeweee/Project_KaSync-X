@@ -12,6 +12,10 @@ describe('five-finger wrist dial', () => {
     }
     const bad = openHand(); bad[8].x = NaN;
     expect(openPalmPose(bad, 1, true)).toBeNull();
+    // An "OK" sign (thumb & index tips close together, other 3 fingers straight up) must never arm Volume Control.
+    const okSign = openHand();
+    okSign[4] = { x: okSign[8].x - 0.02, y: okSign[8].y + 0.01, z: 0 };
+    expect(openPalmPose(okSign, 1, false)).toBeNull();
   });
   it('reserves the open hand immediately but changes volume only on wrist rotation', () => {
     const tracker = new OpenPalmDialTracker();
