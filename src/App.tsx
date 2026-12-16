@@ -201,8 +201,6 @@ function App() {
     <main className="kasync-app relative flex h-screen w-full items-center justify-center bg-[var(--color-bg)] overflow-hidden">
       <CameraFeed />
       <CanvasOverlay />
-      {/* Cinema FUI top visor telemetry rail (pure static hairline, zero GPU cost) */}
-      <div className="kasync-visor-rail pointer-events-none absolute inset-x-6 top-[3.55rem] z-[35] hidden xl:block" aria-hidden="true" />
       <TransportBar />
       <Visualizer />
       <MixerPanel />
